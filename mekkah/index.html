@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makkah hologram map</title>
+<meta name="description" content="خريطة ثلاثية الأبعاد لمكة قبل الهجرة: دور الصحابة وقريش، ومن سكنها، ودرجة الثقة في كل موقع. بالعربية والإنجليزية.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="مكة قبل الهجرة | Makkah before the Hijrah">
+<meta property="og:description" content="خريطة ثلاثية الأبعاد لمكة قبل الهجرة: دور الصحابة وقريش، ومن سكنها، ودرجة الثقة في كل موقع. بالعربية والإنجليزية.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://husoffice.com/mekkah/">
+<meta property="og:image" content="https://husoffice.com/mekkah/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Interactive 3D hologram of Makkah before the Hijrah, around 610 to 622 CE. Turn, zoom and tap houses to see who lived there, their clan, and how certain the location is. Has a glowing hologram look and a clay model look, clan quarters, a guided tour, search, English and Arabic. Also: Mecca 3D map, seerah map, houses of the companions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#03100f;--ink:#e9f7f3;--dim:#9dbdb6;--line:#1f4640;--panel:#071c1aF2;--home:#ffd27a;--comp:#6ff0dc;--lead:#ff8f73;--civic:#dfe9ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--home);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#labels{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#labels button,#labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;line-height:1.2;visibility:hidden;will-change:transform;text-shadow:0 0 4px #000,0 0 8px #000}
+#labels button{pointer-events:auto;padding:5px 9px;border-radius:4px;background:#04151399;color:var(--c);font-weight:500}
+#labels button.on{background:var(--c);color:#04110f;text-shadow:none}
+#labels span{color:#a9c9c2;font-style:normal}
+#labels span.big{font-family:"Reem Kufi",sans-serif;font-size:15px;color:var(--c,#cfe5df)}
+#head{position:fixed;inset-inline-start:16px;top:14px;max-width:min(64vw,460px);pointer-events:none;text-shadow:0 0 12px #000}
+#head h1{font-size:clamp(23px,5.6vw,40px)}
+#head p{font-size:14px;color:var(--dim);margin-top:5px}
+#labels::before{content:'';position:absolute;inset:0 0 auto;height:150px;background:linear-gradient(#020b0ae6,#020b0a00)}
+#tools{position:fixed;inset-inline-end:12px;top:12px;display:grid;gap:8px;justify-items:end}
+#tools button{min-height:44px;min-width:44px;padding:0 12px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+#tools button[aria-pressed=true]{background:var(--comp);color:#04110f;border-color:var(--comp)}
+#north svg{display:block;margin:auto}
+</style>
+<div id="stage"></div>
+<div id="labels"></div>
+<header id="head">
+  <h1 data-t="title">Makkah before the Hijrah</h1>
+  <p data-t="sub">About 610–622 CE. Drag to turn, pinch to zoom, tap a house.</p>
+</header>
+<nav id="tools" aria-label="Map controls">
+  <button id="lang" lang="ar">العربية</button>
+  <button id="north" aria-label="Face north"><svg width="22" height="22" viewBox="-11 -11 22 22"><path d="M0-10 5 2H-5Z" fill="#ff8f73"/><path d="M0 10 5 2H-5Z" fill="#9dbdb6"/></svg></button>
+  <button id="look" aria-pressed="false" data-t="clay">Clay</button>
+  <button id="clans" aria-pressed="false" data-t="clans">Clans</button>
+  <button id="spin" aria-pressed="true" data-t="spin">Spin</button>
+</nav>
+
+<style>
+#panel{position:fixed;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;inset-inline-end:16px;bottom:16px;width:370px;max-height:min(62vh,620px);border-radius:10px}
+#grip{display:none}
+#body{overflow-y:auto;padding:16px;overscroll-behavior:contain}
+#q{width:100%;height:46px;font-size:16px;background:#0c2926;border:1px solid var(--line);border-radius:6px;padding:0 12px}
+#q::placeholder{color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:#0c2926}
+.btn.go{background:var(--home);border-color:var(--home);color:#1c1303;font-weight:600}
+#list h3{font-size:17px;margin:20px 0 4px;color:var(--c)}
+#list button.it{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;width:100%;min-height:46px;padding:6px 0;text-align:start;border-bottom:1px solid #12332f}
+#list small{display:block;color:var(--dim);font-size:13px;line-height:1.3}
+.pips{display:inline-flex;flex:none;gap:3px}
+.pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--c)}
+.pips i.f{background:var(--c)}
+#card .row{position:sticky;bottom:-16px;padding:10px 0 16px;background:#071c1a}
+#card h2{font-size:25px;color:var(--c)}
+#card .who{color:var(--dim);font-size:15px;margin:4px 0 12px}
+#card .cert{display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:14px}
+#card .src{font-size:13px;color:var(--dim);margin:10px 0 14px}
+.note{font-size:14px;color:#c9dfd9;margin-top:12px}
+#about{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;font-size:14px;color:#c9dfd9}
+#about h3{font-size:17px;margin:16px 0 4px;color:var(--ink)}
+#about h3:first-child{margin-top:0}
+#about a{color:var(--comp)}
+#about ul{margin:4px 0;padding-inline-start:18px}
+#tip{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:var(--ink);color:#04110f;padding:9px 14px;border-radius:6px;font-size:14px;max-width:80vw;visibility:hidden;text-align:center}
+#fail{position:fixed;inset:35% 24px auto;text-align:center;color:var(--dim)}
+@media(max-width:720px){
+ #panel{inset-inline:0;bottom:0;width:auto;border-radius:14px 14px 0 0;border-width:1px 0 0;max-height:none;height:136px;transition:height .28s}
+ #panel.card{height:44vh}#panel.open{height:72vh}
+ #grip{display:block;height:26px;flex:none;width:100%}
+ #grip::before{content:"";display:block;width:44px;height:4px;border-radius:2px;background:#4b7a72;margin:auto}
+ #body{padding:0 16px 16px}#card .btn{padding:0 13px}
+ body:has(#panel.card) #head p{display:none}
+}
+</style>
+<section id="panel" aria-label="Houses">
+  <button id="grip" aria-label="Expand or shrink the panel"></button>
+  <div id="body">
+    <div id="card" hidden></div>
+    <div id="home">
+      <div class="row" style="flex-wrap:nowrap"><input id="q" type="search" autocomplete="off" aria-label="Search houses" placeholder="Search a name or clan"><button class="btn go" id="tour" data-t="tour">Tour</button></div>
+      <p class="note" data-t="lead">Named houses glow. The dots show how sure the location is.</p>
+      <div id="list"></div>
+      <div id="about"></div>
+    </div>
+  </div>
+</section>
+<div id="tip" role="status"></div>
+<p id="fail" data-t="load">Building the city…</p>
+
+<script src="vendor/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let L='en';
+// ---------- words ----------
+const T={
+en:{title:'Makkah before the Hijrah',sub:'About 610–622 CE. Drag to turn, pinch to zoom, tap a house.',clay:'Clay',clans:'Clans',spin:'Spin',tour:'Tour',lead:'Named houses glow. The dots show how sure the location is.',ph:'Search a name or clan',back:'All houses',next:'Next',prev:'Previous',none:'No house matches that search.',away:'About {n} m from the Kaaba on this model',src:'Source: ',unk:'No owner recorded. This side was held mainly by ',unk2:'No owner recorded for this house.',
+ cert:['','Quarter only, or disputed','Lane or neighbours known','Fixed by a landmark'],load:'This device could not start 3D. The list of houses still works.',other:'English',
+ g:{home:'The Prophet’s ﷺ household',comp:'Companions',lead:'Leaders of Quraysh',civic:'Shared places'}},
+ar:{title:'مكة قبل الهجرة',sub:'نحو 610–622م. اسحب للتدوير، وقرّب بإصبعين، والمس أي دار.',clay:'مجسّم',clans:'البطون',spin:'دوران',tour:'جولة',lead:'الدور المعروفة مضيئة، والنقاط تبيّن درجة الثقة في الموقع.',ph:'ابحث عن اسم أو بطن',back:'كل الدور',next:'التالي',prev:'السابق',none:'لا توجد دار بهذا الاسم.',away:'نحو {n} م من الكعبة في هذا النموذج',src:'المصدر: ',unk:'لا يُعرف صاحبها. كانت هذه الجهة في الغالب لـ',unk2:'لا يُعرف صاحب هذه الدار.',
+ cert:['','الحي فقط، أو موضع خلاف','الزقاق أو الجيران معروفون','محدّدة بمعلم ثابت'],load:'تعذّر تشغيل العرض الثلاثي الأبعاد على هذا الجهاز. قائمة الدور ما زالت تعمل.',other:'العربية',
+ g:{home:'بيت النبي ﷺ وأهله',comp:'الصحابة',lead:'سادة قريش',civic:'المعالم العامة'}}};
+const COL={home:'#ffd27a',comp:'#6ff0dc',lead:'#ff8f73',civic:'#dfe9ff'};
+const AZ=['al-Azraqi, Akhbar Makkah','الأزرقي، أخبار مكة'],FK=['al-Azraqi and al-Fakihi','الأزرقي والفاكهي'];
+// ---------- houses: id, group, east m, north m, size, certainty 1-3, priority, clan, [name], [who], [story], source ----------
+const H=[
+['kaaba','civic',0,0,0,3,10,'',['The Kaaba','الكعبة'],['The House, at the centre of an open court','البيت الحرام في وسط ساحة مفتوحة'],['Shown as Quraysh rebuilt it a few years before the revelation: courses of stone and wood, 18 cubits high, a raised door, and the Hijr left outside. There was no mosque wall. The houses of Quraysh stood around the court, and Umar built the first wall later.','تظهر كما بنتها قريش قبل البعثة بسنوات: مداميك من حجر وخشب بارتفاع 18 ذراعاً، وباب مرتفع، والحِجر خارج البناء. لم يكن للمسجد جدار، بل أحاطت دور قريش بالساحة، وعمر رضي الله عنه أول من بنى الجدار لاحقاً.'],['Sahih Muslim; Yaqut; Smarthistory','صحيح مسلم؛ ياقوت الحموي']],
+['khadija','home',192,150,21,2,9,'as',['House of Khadijah','دار خديجة'],['Khadijah bint Khuwaylid, home of the Prophet ﷺ until the Hijrah','خديجة بنت خويلد رضي الله عنها، وسكن النبي ﷺ حتى الهجرة'],['Their children were born here. It lay north-east of the court, off the perfumers’ lane, close to Abu Sufyan. Mu‘awiya later bought it and made it a mosque. Some modern scholars dispute the traditional site.','وُلد فيها أبناؤهما. كانت شمال شرق الساحة من جهة زقاق العطارين، قريبة من دار أبي سفيان. اشتراها معاوية لاحقاً وجعلها مسجداً. ويشكك بعض الباحثين المعاصرين في الموضع المتوارث.'],['al-Furqan Foundation study; al-Azraqi','دراسة مؤسسة الفرقان؛ الأزرقي']],
+['birth','home',365,200,17,2,8,'ha',['Birthplace of the Prophet ﷺ','مولد النبي ﷺ'],['House of his father Abdullah, in the ravine of Banu Hashim','دار أبيه عبد الله في شعب بني هاشم'],['Al-Azraqi puts it inside the ravine that held Abu Talib’s share. A library stands on the traditional site today, roughly 400 m from the Kaaba.','يذكره الأزرقي داخل الشعب الذي كان فيه حق أبي طالب. تقوم اليوم مكتبة على الموضع المتوارث، على نحو 400 م من الكعبة.'],['al-Azraqi; Makkah Live map','الأزرقي؛ خريطة Makkah Live']],
+['abutalib','home',312,168,20,2,8,'ha',['Abu Talib and Ali','دار أبي طالب وعلي'],['Abu Talib, the Prophet’s ﷺ uncle, father of Ali and Ja‘far','أبو طالب عم النبي ﷺ، والد علي وجعفر رضي الله عنهما'],['His share was the ravine later called Shi‘b Ibn Yusuf. The exact plot of the house inside it is not recorded. By the conquest, his son Aqil had sold the family’s houses.','كان حقه في الشعب الذي سُمي لاحقاً شعب ابن يوسف. لم يُحدَّد موضع الدار داخله. وعند الفتح كان ابنه عقيل قد باع دور الأسرة.'],AZ],
+['ummhani','home',12,-88,16,2,6,'ha',['House of Umm Hani','دار أم هانئ'],['Umm Hani bint Abi Talib, the Prophet’s ﷺ cousin','أم هانئ بنت أبي طالب، ابنة عم النبي ﷺ'],['It stood by the wheat sellers, near where a minaret was later built. The mosque absorbed it in the expansion of al-Mahdi.','كانت عند الحنّاطين قرب موضع المنارة، ثم دخلت في المسجد الحرام في توسعة المهدي.'],AZ],
+['abbas','home',140,78,20,3,7,'ha',['House of al-Abbas','دار العباس'],['Al-Abbas ibn Abd al-Muttalib, the Prophet’s ﷺ uncle','العباس بن عبد المطلب، عم النبي ﷺ'],['On the course between Safa and Marwa, opposite the green marker where pilgrims begin to run.','على المسعى بين الصفا والمروة، مقابل العَلم الأخضر الذي يبدأ عنده السعي الشديد.'],AZ],
+['zaynab','home',95,-162,17,2,5,'as',['Zaynab and Abu al-As','دار زينب وأبي العاص'],['Zaynab, daughter of the Prophet ﷺ, and her husband Abu al-As ibn al-Rabi‘','زينب بنت النبي ﷺ وزوجها أبو العاص بن الربيع'],['At the mouth of Greater Ajyad. It was later sold to Ja‘far ibn Yahya for 80,000 dinars.','بفوهة أجياد الكبير، ثم اشتراها جعفر بن يحيى بثمانين ألف دينار.'],AZ],
+['abubakr','comp',-150,-192,18,1,9,'ju',['House of Abu Bakr','دار أبي بكر الصديق'],['Abu Bakr al-Siddiq, of Banu Taym','أبو بكر الصديق رضي الله عنه، من بني تيم'],['The Prophet ﷺ and Abu Bakr left from here for the cave of Thawr. Al-Azraqi says only that it was in the line of Banu Jumah. Later tradition puts it in al-Masfala, and modern writers disagree on the spot.','منها خرج النبي ﷺ وأبو بكر إلى غار ثور. لا يقول الأزرقي إلا أنها في خط بني جمح، وجعلتها الرواية المتأخرة في المسفلة، واختلف المعاصرون في موضعها.'],FK],
+['umar','comp',149,240,18,3,9,'ad',['House of Umar','دار عمر بن الخطاب'],['Umar ibn al-Khattab, of Banu Adi','عمر بن الخطاب رضي الله عنه، من بني عدي'],['It stood between Makhrama’s house and that of al-Walid ibn Utba, with one face on the Safa–Marwa course. As caliph he pulled it down to make an open yard for pilgrims.','كانت بين دار مخرمة بن نوفل ودار الوليد بن عتبة، ولها وجه على المسعى. هدمها في خلافته وجعلها رحبة للحجاج.'],AZ],
+['uthman','comp',214,203,18,2,8,'as',['House of Uthman’s family','دار آل عثمان بن عفان'],['Uthman ibn Affan, in the house of Abu al-As','عثمان بن عفان رضي الله عنه، في دار أبي العاص'],['Early sources say he was born in the house of Abu al-As, known as the house of al-Hakam, in the Abd Shams quarter. A house of his own in Makkah is not clearly located.','تذكر المصادر المبكرة أنه وُلد في دار أبي العاص المعروفة ببيت الحكم، في رباع بني عبد شمس. ولا يوجد تحديد واضح لدار خاصة به في مكة.'],['Arabica encyclopedia; al-Azraqi','موسوعة أرابيكا؛ الأزرقي']],
+['arqam','comp',162,-98,19,3,9,'ma',['House of al-Arqam','دار الأرقم'],['Al-Arqam ibn Abi al-Arqam, of Banu Makhzum','الأرقم بن أبي الأرقم رضي الله عنه، من بني مخزوم'],['The first Muslims met here in secret, and Umar embraced Islam here. It stood beside Safa, at the foot of Abu Qubays, and was later known as the house of al-Khayzuran.','اجتمع فيها المسلمون الأوائل سراً، وفيها أسلم عمر. كانت عند الصفا بسفح أبي قبيس، وعُرفت لاحقاً بدار الخيزران.'],AZ],
+['zubayr','comp',-122,-26,17,2,6,'sd',['House of al-Zubayr','دار الزبير بن العوام'],['Al-Zubayr ibn al-Awwam, of Banu Asad','الزبير بن العوام رضي الله عنه، من بني أسد'],['In the Hizamiyya lane, next to Hakim ibn Hizam.','في زقاق الحزامية بجوار دار حكيم بن حزام.'],AZ],
+['hakim','comp',-100,-48,17,2,5,'sd',['House of Hakim ibn Hizam','دار حكيم بن حزام'],['Hakim ibn Hizam, Khadijah’s nephew','حكيم بن حزام، ابن أخي خديجة رضي الله عنهما'],['Al-Azraqi reports that the marriage of the Prophet ﷺ and Khadijah took place in a room here.','يذكر الأزرقي أن النبي ﷺ تزوج خديجة في بيت من هذه الدار.'],AZ],
+['awf','comp',168,112,17,2,6,'zu',['Family of Abd al-Rahman ibn Awf','دار آل عبد الرحمن بن عوف'],['Awf ibn Abd Awf, father of Abd al-Rahman, of Banu Zuhra','عوف بن عبد عوف والد عبد الرحمن، من بني زهرة'],['In the perfumers’ lane. It later became the house of Ja‘far ibn Sulayman.','في زقاق العطارين، ثم صارت دار جعفر بن سليمان.'],AZ],
+['makhrama','comp',151,268,16,3,3,'zu',['House of Makhrama','دار مخرمة بن نوفل'],['Makhrama ibn Nawfal, of Banu Zuhra','مخرمة بن نوفل، من بني زهرة'],['Between Safa and Marwa, close to Marwa. It later passed to Isa ibn Ali.','بين الصفا والمروة قرب المروة، ثم صارت لعيسى بن علي.'],AZ],
+['jubayr','comp',93,66,16,3,4,'na',['House of Jubayr ibn Mut‘im','دار جبير بن مطعم'],['Jubayr ibn Mut‘im, of Banu Nawfal','جبير بن مطعم، من بني نوفل'],['Against the court, on the Safa–Marwa side. It was bought for the mosque expansion under al-Mahdi. His father al-Mut‘im gave the Prophet ﷺ protection on his return from Ta’if.','ملاصقة للساحة من جهة المسعى، واشتُريت لتوسعة المهدي. وأبوه المطعم هو الذي أجار النبي ﷺ عند عودته من الطائف.'],AZ],
+['ghazwan','comp',74,30,15,3,4,'na',['House of Utba ibn Ghazwan','دار عتبة بن غزوان'],['Utba ibn Ghazwan, ally of Banu Nawfal','عتبة بن غزوان، حليف بني نوفل'],['Called “the two-faced house”, beside the gate of Banu Shayba.','كانت تُسمى ذات الوجهين، عند باب بني شيبة.'],AZ],
+['jahsh','comp',232,412,18,2,5,'as',['House of Jahsh’s family','دار آل جحش'],['Abdullah and Zaynab, children of Jahsh ibn Ri’ab','عبد الله وزينب ابنا جحش بن رئاب'],['In the upper town, near the later dam of Umar. When the family emigrated, Abu Sufyan sold their empty house.','في المعلاة عند ردم عمر. ولما هاجرت الأسرة باعها أبو سفيان.'],AZ],
+['uthmantalha','comp',4,80,16,2,4,'da',['Keepers of the Kaaba','دار آل أبي طلحة'],['Family of Uthman ibn Talha and Shayba, of Banu Abd al-Dar','آل عثمان بن طلحة وشيبة، من بني عبد الدار'],['They held the key of the Kaaba. Their houses adjoined Dar al-Nadwa.','أصحاب مفتاح الكعبة، وكانت دورهم بجوار دار الندوة.'],AZ],
+['qudama','comp',-172,62,15,2,3,'sa',['House of Qudama ibn Maz‘un','دار قدامة بن مظعون'],['Qudama ibn Maz‘un, of Banu Jumah','قدامة بن مظعون، من بني جمح'],['A Jumah family living inside the quarter of Banu Sahm.','من بني جمح، وداره في حق بني سهم.'],AZ],
+['zayd','comp',-262,48,15,1,4,'ad',['Zayd ibn al-Khattab','دار زيد بن الخطاب'],['Zayd ibn al-Khattab, brother of Umar','زيد بن الخطاب، أخو عمر رضي الله عنهما'],['At al-Thaniyya, the pass west of the Kaaba, where Banu Adi moved after joining Banu Sahm.','بالثنية غرب الكعبة، حيث انتقل بنو عدي بعد محالفتهم بني سهم.'],AZ],
+['amr','comp',-152,112,17,2,6,'sa',['House of Amr ibn al-As','دار عمرو بن العاص'],['Amr ibn al-As, of Banu Sahm','عمرو بن العاص رضي الله عنه، من بني سهم'],['Al-Azraqi uses it as a boundary mark: below Qu‘ayqi‘an, where the upper and lower town meet. Amr accepted Islam shortly before the conquest.','يجعلها الأزرقي حداً بين أعلى مكة وأسفلها، تحت قعيقعان. وأسلم عمرو قبيل الفتح.'],AZ],
+['khalid','comp',186,-246,20,1,7,'ma',['Al-Walid and Khalid','دار الوليد وابنه خالد'],['Al-Walid ibn al-Mughira and his son Khalid ibn al-Walid','الوليد بن المغيرة وابنه خالد بن الوليد رضي الله عنه'],['The two Ajyad valleys belonged to the sons of al-Mughira. The individual house is not located, so this marks the quarter. Khalid accepted Islam before the conquest.','كان وادي أجياد كله لبني المغيرة. لم أجد تحديداً لدارهما، فالعلامة للحي فقط. وأسلم خالد قبل الفتح.'],AZ],
+['ummanmar','comp',100,296,14,3,4,'zu',['House of Umm Anmar','دار أم أنمار'],['Umm Anmar, who owned Khabbab ibn al-Aratt','أم أنمار، مولاة خباب بن الأرت رضي الله عنه'],['On Marwa itself. Men of Quraysh gathered here to talk. The link to Khabbab comes from the general seerah tradition, not from al-Azraqi.','على المروة نفسها، وكان رجال قريش يجتمعون عندها. وصلتها بخباب من كتب السيرة لا من الأزرقي.'],AZ],
+['budayl','comp',-338,30,14,2,2,'sa',['Budayl ibn Warqa','دار بديل بن ورقاء'],['Budayl ibn Warqa of Khuza‘a, ally of Banu Sahm','بديل بن ورقاء الخزاعي، حليف بني سهم'],['At the far end of al-Thaniyya.','في طرف الثنية.'],AZ],
+['sufyan','lead',181,226,21,3,8,'as',['House of Abu Sufyan','دار أبي سفيان'],['Abu Sufyan ibn Harb, with Hind, Mu‘awiya and Umm Habiba','أبو سفيان بن حرب، وهند ومعاوية وأم حبيبة'],['At the conquest the Prophet ﷺ declared that whoever entered it was safe. It stood near Marwa, by the yard where caravans unloaded grain. Abu Sufyan accepted Islam at the conquest.','قال النبي ﷺ يوم الفتح إن من دخلها فهو آمن. كانت قرب المروة عند الرحبة التي تُنزل فيها القوافل أحمالها. وأسلم أبو سفيان في الفتح.'],AZ],
+['nadwa','civic',-32,66,22,3,8,'da',['Dar al-Nadwa','دار الندوة'],['Council house of Quraysh, built by Qusayy ibn Kilab','مجلس شورى قريش، بناه قصي بن كلاب'],['Quraysh made its decisions here, including the plot against the Prophet ﷺ before the Hijrah. It opened toward the Kaaba on the north side.','فيها كانت قريش تقضي أمورها، ومنها التآمر على النبي ﷺ قبل الهجرة. وكان بابها إلى الكعبة من جهة الشمال.'],AZ],
+['abujahl','lead',134,-206,19,2,7,'ma',['House of Abu Jahl','دار أبي جهل'],['Amr ibn Hisham, of Banu Makhzum','عمرو بن هشام، من بني مخزوم'],['In Greater Ajyad, in what al-Azraqi calls Dar al-Dawma. He was killed at Badr. His son Ikrima later became a Muslim.','في أجياد الكبير، في الدار التي يسميها الأزرقي دار الدومة. قُتل في بدر، وأسلم ابنه عكرمة لاحقاً.'],AZ],
+['abulahab','lead',246,172,18,1,7,'ha',['House of Abu Lahab','دار أبي لهب'],['Abd al-Uzza ibn Abd al-Muttalib, the Prophet’s ﷺ uncle','عبد العزى بن عبد المطلب، عم النبي ﷺ'],['Listed among the shares of Banu Abd al-Muttalib. Later claims about the exact spot are disputed.','ذُكرت ضمن حقوق بني عبد المطلب، والتحديدات المتأخرة لموضعها محل خلاف.'],AZ],
+['utba','lead',153,206,17,2,5,'as',['House of Utba ibn Rabi‘a','دار عتبة بن ربيعة'],['Utba ibn Rabi‘a, father of Hind and Abu Hudhayfa','عتبة بن ربيعة، والد هند وأبي حذيفة'],['Between the houses of Abu Sufyan and Ibn Alqama. Killed at Badr.','بين دار أبي سفيان ودار ابن علقمة. قُتل في بدر.'],AZ],
+['uhayha','lead',212,234,18,2,4,'as',['House of Sa‘id ibn al-As','دار سعيد بن العاص'],['Abu Uhayha, father of the companion Khalid ibn Sa‘id','أبو أحيحة، والد الصحابي خالد بن سعيد'],['Next to the house of al-Hakam, by the grain yard.','إلى جنب دار الحكم، عند رحبة بين الدارين.'],AZ],
+['alqama','lead',150,176,15,3,2,'as',['House of Ibn Alqama','دار ابن علقمة'],['Ibn Alqama al-Kinani','ابن علقمة الكناني'],['It overlooked the Safa–Marwa course.','كانت تشرف على المسعى.'],['al-Furqan Foundation study','دراسة مؤسسة الفرقان']],
+['umayya','lead',-196,-160,18,1,6,'ju',['Family of Umayya ibn Khalaf','دار آل خلف'],['Umayya and Ubayy ibn Khalaf, of Banu Jumah','أمية وأبي ابنا خلف، من بني جمح'],['Umayya enslaved and tortured Bilal ibn Rabah. Al-Azraqi names Ubayy’s house in the Jumah quarter, by their dam. Umayya’s own house is not located.','أمية هو الذي عذّب بلال بن رباح رضي الله عنه. يذكر الأزرقي دار أبي بن خلف في خط بني جمح عند ردمهم، ولم تُحدَّد دار أمية.'],AZ],
+['safwan','lead',-112,-226,17,1,4,'ju',['House of Safwan ibn Umayya','دار صفوان بن أمية'],['Safwan ibn Umayya, of Banu Jumah','صفوان بن أمية، من بني جمح'],['Bought for Umar for 4,000 dirhams and used as Makkah’s prison. Safwan became a Muslim after the conquest.','اشتُريت لعمر بأربعة آلاف درهم وصارت سجن مكة. وأسلم صفوان بعد الفتح.'],AZ],
+['judan','lead',62,-134,21,3,6,'ta',['House of Ibn Jud‘an','دار ابن جدعان'],['Abdullah ibn Jud‘an, of Banu Taym','عبد الله بن جدعان، من بني تيم'],['The Pact of al-Fudul was sworn here to defend the wronged. The Prophet ﷺ took part as a young man. It faced the valley at the mouths of both Ajyads.','هنا عُقد حلف الفضول لنصرة المظلوم، وشهده النبي ﷺ شاباً. كانت على الوادي عند فوهتي أجيادين.'],AZ],
+['abuumayya','lead',-22,-98,16,2,3,'ma',['House of Abu Umayya','دار أبي أمية'],['Abu Umayya ibn al-Mughira, father of Umm Salama','أبو أمية بن المغيرة، والد أم سلمة رضي الله عنها'],['By the wheat sellers, south of the court. It later belonged to Amr, son of Uthman.','عند الحنّاطين جنوب الساحة، ثم صارت لعمرو بن عثمان.'],AZ],
+['humayd','lead',-50,-14,15,3,3,'sd',['House of Humayd ibn Zuhayr','دار حميد بن زهير'],['Humayd ibn Zuhayr, of Banu Asad','حميد بن زهير، من بني أسد'],['Directly behind the Kaaba, so close that each shaded the other at different hours.','في ظهر الكعبة مباشرة، قريبة حتى كان ظل كل منهما يقع على الآخر في وقت من النهار.'],AZ],
+['suhayl','lead',212,318,17,1,5,'am',['House of Suhayl ibn Amr','دار سهيل بن عمرو'],['Suhayl ibn Amr, of Banu Amir ibn Lu’ayy','سهيل بن عمرو، من بني عامر بن لؤي'],['He negotiated the treaty of Hudaybiyya and later became a Muslim. His daughter Hind’s house was the first in Makkah allowed two doors.','مفاوض قريش في صلح الحديبية، ثم أسلم. ودار ابنته هند أول دار في مكة أُذن لها ببابين.'],AZ],
+['uqba','lead',250,270,16,1,3,'as',['House of Uqba ibn Abi Mu‘ayt','دار عقبة بن أبي معيط'],['Uqba ibn Abi Mu‘ayt, of Banu Umayya','عقبة بن أبي معيط، من بني أمية'],['Near the carpenters’ lane, in the holdings of Abu Mu‘ayt’s family.','قرب زقاق النجارين، في رباع آل أبي معيط.'],AZ]
+].map(a=>({id:a[0],g:a[1],x:a[2],n:a[3],s:a[4],c:a[5],p:a[6],k:a[7],name:a[8],who:a[9],text:a[10],src:a[11]}));
+const CL={ha:[318,185,['Banu Hashim','بني هاشم'],'#ffd27a'],as:[195,212,['Banu Abd Shams','بني عبد شمس'],'#ff8f73'],zu:[166,108,['Banu Zuhra','بني زهرة'],'#c7a6ff'],na:[90,52,['Banu Nawfal','بني نوفل'],'#8fd0ff'],ma:[165,-215,['Banu Makhzum','بني مخزوم'],'#ff9fcf'],ta:[58,-134,['Banu Taym','بني تيم'],'#f6f08a'],da:[-14,92,['Banu Abd al-Dar','بني عبد الدار'],'#e6eefc'],sd:[-100,-28,['Banu Asad','بني أسد'],'#7fe3a4'],ju:[-165,-195,['Banu Jumah','بني جمح'],'#66d9ff'],sa:[-160,105,['Banu Sahm','بني سهم'],'#ffb45c'],ad:[-275,45,['Banu Adi','بني عدي'],'#a9f0c9'],am:[220,335,['Banu Amir ibn Lu’ayy','بني عامر بن لؤي'],'#b9b4ff']};
+const PL=[[118,-78,16,['Safa','الصفا'],8],[128,304,16,['Marwa','المروة'],8],[22,6,5,['Zamzam','زمزم'],5],[330,-70,18,['Mount Abu Qubays','جبل أبي قبيس'],7],[-390,270,18,['Mount Qu‘ayqi‘an','جبل قعيقعان'],7],[-420,-190,18,['Mount Umar','جبل عمر'],5],[245,-330,14,['Ajyad','أجياد'],5],[250,520,14,['Al-Ma‘lat, upper town','المعلاة'],5],[-215,-420,14,['Al-Masfala, lower town','المسفلة'],5],[420,484,40,['Cave of Hira, 5 km this way','غار حراء، 5 كم بهذا الاتجاه'],6],[282,-576,40,['Cave of Thawr, 5–6 km this way','غار ثور، 5–6 كم بهذا الاتجاه'],6]];
+const NOT=[['Hamza ibn Abd al-Muttalib: Banu Hashim. A later mosque in al-Masfala carries his name.','حمزة بن عبد المطلب: بنو هاشم، وفي المسفلة مسجد متأخر باسمه.'],['Bilal ibn Rabah: lived under Umayya ibn Khalaf, in the Jumah quarter.','بلال بن رباح: كان عند أمية بن خلف في خط بني جمح.'],['Talha ibn Ubaydullah: Banu Taym.','طلحة بن عبيد الله: بنو تيم.'],['Sa‘d ibn Abi Waqqas: Banu Zuhra.','سعد بن أبي وقاص: بنو زهرة.'],['Abu Ubayda ibn al-Jarrah: Banu al-Harith ibn Fihr.','أبو عبيدة بن الجراح: بنو الحارث بن فهر.'],['Ammar ibn Yasir: under the protection of Banu Makhzum.','عمار بن ياسر: حليف بني مخزوم.']];
+const ABOUT={en:`<h3>What is exact here</h3><p>No plan of the city from that time survives, and no excavation has mapped it. The named houses follow written descriptions from the 9th century, more than two centuries after the Hijrah. Al-Azraqi measured 262 cubits from the Black Stone to Safa and about 766 from Safa to Marwa, and this model keeps close to that.</p><p style="margin-top:8px">The unnamed houses, the clan boundaries, the hill shapes and every house’s size and form are reconstruction. The Prophet ﷺ and his companions are not depicted.</p><h3>Companions whose house I could not place</h3>`,
+ar:`<h3>ما الدقيق في هذا النموذج</h3><p>لم يصلنا مخطط للمدينة من ذلك الزمن، ولم ترسمها حفريات. تتبع الدور المسماة أوصافاً كُتبت في القرن الثالث الهجري. قاس الأزرقي 262 ذراعاً من الحجر الأسود إلى الصفا، ونحو 766 ذراعاً من الصفا إلى المروة، والنموذج قريب من ذلك.</p><p style="margin-top:8px">أما الدور غير المسماة وحدود البطون وأشكال الجبال وحجم كل دار وهيئتها فهي إعادة تصوّر. ولا يصوّر النموذج النبي ﷺ ولا أصحابه.</p><h3>صحابة لم أجد موضع دورهم</h3>`};
+const SRC=[['al-Azraqi, Akhbar Makkah (full text)','الأزرقي، أخبار مكة (النص الكامل)','https://arabismcultivation.blogspot.com/2009/06/blog-post_3430.html'],['al-Furqan: location of Khadijah’s house','الفرقان: موقع دار خديجة','https://al-furqan.com/the-location-of-the-house-of-khadijah-%D8%B1%D8%B6%D9%8A-%D8%A7%D9%84%D9%84%D9%87-%D8%B9%D9%86%D9%87%D8%A7-and-the-houses-that-surrounded-it/'],['Al-Watan: the case against exact sites','الوطن: نقد تحديد بيوت الصحابة','https://www.alwatan.com.sa/article/1020387'],['Makkah Live: distances today','Makkah Live: المسافات اليوم','https://makkahlive.net/en/tools/makkah-map']];
+const li=()=>L=='ar'?1:0, t=k=>T[L][k];
+let sel=null, api={go(){},lang(){},home(){}};
+const pips=h=>`<span class="pips" role="img" aria-label="${t('cert')[h.c]}">${[1,2,3].map(i=>`<i class="${i<=h.c?'f':''}"></i>`).join('')}</span>`;
+function list(){const q=$('q').value.trim().toLowerCase();let out='';
+ for(const g of['home','comp','lead','civic']){const r=H.filter(h=>h.g==g&&(!q||(h.name.join()+h.who.join()+(CL[h.k]?CL[h.k][2].join():'')).toLowerCase().includes(q))).sort((a,b)=>b.p-a.p);
+  if(r.length)out+=`<div style="--c:${COL[g]}"><h3>${t('g')[g]}</h3>${r.map(h=>`<button class="it" data-id="${h.id}"><span>${h.name[li()]}<small>${h.who[li()]}</small></span>${pips(h)}</button>`).join('')}</div>`}
+ $('list').innerHTML=out||`<p class="note">${t('none')}</p>`}
+function words(){document.documentElement.lang=L;document.documentElement.dir=L=='ar'?'rtl':'ltr';
+ document.querySelectorAll('[data-t]').forEach(e=>{if(e.id!='fail')e.textContent=t(e.dataset.t)});
+ $('q').placeholder=t('ph');$('lang').textContent=L=='ar'?'English':'العربية';$('lang').lang=L=='ar'?'en':'ar';
+ $('about').innerHTML=ABOUT[L]+`<ul>${NOT.map(n=>`<li>${n[li()]}</li>`).join('')}</ul><h3>${L=='ar'?'المصادر':'Sources'}</h3><ul>${SRC.map(s=>`<li><a href="${s[2]}">${s[li()]}</a></li>`).join('')}</ul>`;
+ list();if(sel)card();api.lang()}
+function card(){const h=sel,d=Math.round(Math.hypot(h.x,h.n)/10)*10;$('card').style.setProperty('--c',COL[h.g]);
+ $('card').innerHTML=`<h2>${h.name[li()]}</h2><p class="who">${h.who[li()]}</p><p>${h.text[li()]}</p><p class="cert">${pips(h)}<span>${t('cert')[h.c]}${h.c>1&&d?'. '+t('away').replace('{n}',d):''}</span></p><p class="src">${t('src')}${h.src[li()]}</p><div class="row"><button class="btn" data-a="-1">${t('prev')}</button><button class="btn go" data-a="1">${t('next')}</button><button class="btn" data-a="0">${t('back')}</button></div>`}
+function pick(h){sel=h;$('card').hidden=!h;$('home').hidden=!!h;$('panel').classList.remove('open');$('panel').classList.toggle('card',!!h);$('body').scrollTop=0;if(h){card();api.go(h)}else api.home()}
+const order=['kaaba','khadija','birth','abutalib','abbas','arqam','umar','sufyan','uthman','awf','jubayr','nadwa','zubayr','hakim','amr','abubakr','umayya','ummhani','judan','zaynab','abujahl','khalid'];
+const tourList=[...order.map(i=>H.find(h=>h.id==i)),...H.filter(h=>!order.includes(h.id))];
+$('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)pick(H.find(h=>h.id==b.dataset.id))};
+$('card').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=+b.dataset.a;if(!a)return pick(null);const i=tourList.indexOf(sel);pick(tourList[(i+a+tourList.length)%tourList.length])};
+$('q').oninput=list;$('q').onfocus=()=>$('panel').classList.add('open');
+$('tour').onclick=()=>pick(tourList[0]);
+$('grip').onclick=()=>$('panel').classList.toggle('open');
+$('lang').onclick=()=>{L=L=='ar'?'en':'ar';words()};
+words();
+
+// ---------- 3D ----------
+try{
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x03100f);R.outputColorSpace=THREE.LinearSRGBColorSpace;
+THREE.ColorManagement.enabled=false;
+$('stage').append(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,1,2,5000),EDGE=640;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const seg=(x,y,P)=>{let m=1e9;for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i],u=c-a,v=d-b,k=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v)));m=Math.min(m,Math.hypot(x-a-k*u,y-b-k*v))}return m};
+// valleys (east, north) and hills [east, north, spreadE, spreadN, height]
+const WADI=[[330,680],[225,450],[98,235],[90,40],[60,-62],[-60,-170],[-165,-340],[-240,-680]];
+const VAL=[[WADI,95],[[[120,170],[260,180],[440,235]],42],[[[50,-85],[130,-200],[300,-390]],42],[[[60,-85],[260,-190]],22],[[[-40,-30],[-200,35],[-480,20]],55],[[[-20,60],[-160,130],[-240,240]],30],[[[215,320],[380,390]],30]];
+const HILL=[[345,-55,120,105,125],[560,-120,160,170,150],[-400,275,170,150,125],[-130,480,150,150,90],[-430,-200,140,150,105],[235,-175,60,40,40],[360,-300,100,90,95],[180,-470,130,130,95],[480,130,110,60,100],[400,330,90,70,80],[430,520,110,120,85],[60,560,110,120,60],[-330,-480,130,140,70],[-20,-420,100,130,60]];
+const rough=(x,y)=>Math.sin(x*.031+y*.017)*3.2+Math.sin(y*.047-x*.021)*2.6+Math.sin(x*.093+1.3)*Math.cos(y*.081)*1.8;
+const ht=(x,y)=>{let k=1;for(const[P,w]of VAL)k=Math.min(k,ss(w*.7,w+130,seg(x,y,P)));let h=0;for(const[a,b,s,r,z]of HILL)h+=z*Math.exp(-(((x-a)/s)**2+((y-b)/r)**2)/1.1);
+ h=h*k*1.1+k*rough(x,y)*(1+h*.035)+(x*.4+y)*.012+8;
+ h+=9*Math.exp(-(((x-118)/15)**2+((y+78)/13)**2))+7*Math.exp(-(((x-128)/15)**2+((y-304)/13)**2));
+ return h-2.2*Math.exp(-((seg(x,y,WADI)/10)**2))};
+const U={uClay:{value:0},uClan:{value:0},uT:{value:0},uR:{value:calm?900:0},uSel:{value:new THREE.Vector3(0,0,-1)}};
+const VS=`attribute vec3 tint;attribute vec3 clan;attribute float named;varying vec2 vU;varying vec3 vW,vN,vT,vC;varying float vH,vS;
+void main(){vU=uv;vH=position.y;vT=tint;vC=clan;vS=named;vec4 w=instanceMatrix*vec4(position,1.);w=modelMatrix*w;vW=w.xyz;vN=normalize(mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz))));gl_Position=projectionMatrix*viewMatrix*w;}`;
+const FS=`uniform float uClay,uClan,uT,uR;uniform vec3 uSel;varying vec2 vU;varying vec3 vW,vN,vT,vC;varying float vH,vS;
+void main(){float r=length(vW.xz);if(r>uR)discard;
+vec2 f=fwidth(vU);vec2 e=min(vU,1.-vU)/max(f,1e-5);float edge=1.-smoothstep(.5,1.6,min(e.x,e.y));float far=clamp(1.-max(f.x,f.y)*3.,0.,1.);
+vec3 base=mix(vec3(.30,.72,.68),vT,vS);base=mix(base,vC,uClan*(1.-vS*.4));
+float lit=.5+.5*dot(vN,normalize(vec3(-.45,.75,-.35)));
+float scan=.88+.12*sin(vW.y*5.-uT*2.5);
+float on=vS*(1.-smoothstep(10.,16.,distance(vW.xz,uSel.xy)))*step(0.,uSel.z);
+vec3 holo=base*(.10+.20*lit*lit+vS*.20+uClan*.10+on*.35)*scan+base*edge*(.42+.5*vS)*(.35+.65*far);
+holo+=base*.9*exp(-abs(r-uR)*.05)*step(uR,860.);
+holo*=1.-.75*smoothstep(360.,640.,r);
+vec3 mud=mix(vec3(.80,.66,.47),mix(vec3(.80,.66,.47),mix(vT,vC,uClan),.62),max(vS,uClan*.6));
+float sh=pow(max(dot(vN,normalize(vec3(-.55,.62,-.5))),0.),.9);
+vec3 clay=mud*(.26+.86*sh)*mix(.62,1.,smoothstep(0.,.55,vH))+on*vT*.18;clay*=1.-.12*edge*far;clay*=1.-.55*smoothstep(420.,640.,r);
+gl_FragColor=vec4(mix(holo,clay,uClay),1.);}`;
+// house shapes, unit size: walls, parapet, sunk roof, optional courtyard
+function shape(court){const P=[],N=[],V=[],I=[];
+ const q=(a,b,c,d,n)=>{const i=P.length/3;for(const p of[a,b,c,d])P.push(...p),N.push(...n);V.push(0,0,1,0,1,1,0,1);I.push(i,i+1,i+2,i,i+2,i+3)};
+ const walls=(s,y0,y1,out)=>{for(let k=0;k<4;k++){const an=k*Math.PI/2,c=Math.round(Math.cos(an)),z=Math.round(Math.sin(an)),r=(x,y,w)=>[x*c+w*z,y,-x*z+w*c],n=r(0,0,out?1:-1);out?q(r(-s,y0,s),r(s,y0,s),r(s,y1,s),r(-s,y1,s),n):q(r(s,y0,s),r(-s,y0,s),r(-s,y1,s),r(s,y1,s),n)}};
+ const ring=(o,i,y)=>{for(let k=0;k<4;k++){const an=k*Math.PI/2,c=Math.round(Math.cos(an)),z=Math.round(Math.sin(an)),r=(x,w)=>[x*c+w*z,y,-x*z+w*c];q(r(-o,o),r(o,o),r(i,i),r(-i,i),[0,1,0])}};
+ walls(.5,0,1,1);ring(.5,.455,1);walls(.455,.86,1,0);
+ if(court){ring(.455,.2,.86);walls(.2,.1,.86,0);q([-.2,.1,.2],[.2,.1,.2],[.2,.1,-.2],[-.2,.1,-.2],[0,1,0])}else q([-.455,.86,.455],[.455,.86,.455],[.455,.86,-.455],[-.455,.86,-.455],[0,1,0]);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));g.setIndex(I);return g}
+const hm=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide});
+const col=s=>new THREE.Color(s),near=(x,y)=>{let b=null,m=1e9;for(const k in CL){const d=Math.hypot(x-CL[k][0],y-CL[k][1]);if(d<m)m=d,b=k}return m<190?b:null};
+function town(court,A){const g=shape(court),m=new THREE.InstancedMesh(g,hm,A.length),o=new THREE.Object3D(),ti=[],cl=[],nm=[];
+ A.forEach((a,i)=>{const s=Math.max(a.w,a.d)*.5;let lo=1e9,hi=-1e9;for(const[u,v]of[[-s,-s],[s,-s],[-s,s],[s,s],[0,0]]){const z=ht(a.x+u,a.n+v);lo=Math.min(lo,z);hi=Math.max(hi,z)}
+  a.top=hi+a.h;o.position.set(a.x,lo-.4,-a.n);o.scale.set(a.w,a.top-lo+.4,a.d);o.rotation.y=a.r;o.updateMatrix();m.setMatrixAt(i,o.matrix);
+  const c=col(a.t||'#4db8ad'),k=a.k&&CL[a.k]?col(CL[a.k][3]):col('#4c6f69');ti.push(c.r,c.g,c.b);cl.push(k.r,k.g,k.b);nm.push(a.t?1:0)});
+ const at=(n,d,z)=>g.setAttribute(n,new THREE.InstancedBufferAttribute(new Float32Array(d),z));at('tint',ti,3);at('clan',cl,3);at('named',nm,1);m.frustumCulled=false;m.userData=A;S.add(m);return m}
+const MAS=[[118,-66],[122,120],[128,290]];
+const face=(x,n)=>Math.abs(seg(x,n,MAS))<45?rnd()*.12-.06:Math.atan2(n,x)+(rnd()-.5)*.1;
+const named=H.filter(h=>h.s).map(h=>(h.w=h.s,h.d=h.s*(.82+rnd()*.2),h.h=4.6+rnd()*1.4,h.r=face(h.x,h.n),h.t=COL[h.g],h));
+const plain=[[],[]];
+for(let gx=-600;gx<600;gx+=17.5)for(let gy=-600;gy<600;gy+=17.5){const x=gx+rnd()*9,y=gy+rnd()*9,r=Math.hypot(x,y);
+ if(r<56||r>585||seg(x,y,WADI)<13||seg(x,y,MAS)<15)continue;
+ if(Math.hypot(x-118,y+78)<21||Math.hypot(x-128,y-304)<18||Math.hypot(x-192,y-226)>1e9)continue;
+ const z=ht(x,y),sl=Math.hypot(ht(x+6,y)-ht(x-6,y),ht(x,y+6)-ht(x,y-6))/12;
+ if(sl>.34||z>46||rnd()<ss(170,560,r)*.86+.05)continue;
+ if(named.some(h=>Math.hypot(h.x-x,h.n-y)<h.s*.62+9.5))continue;
+ const w=9+rnd()*6,d=9+rnd()*6;(plain[rnd()<.3?1:0]).push({x,n:y,w,d,h:2.8+rnd()*2.4,r:face(x,y)+(rnd()<.2?.35:0),k:near(x,y)});
+ if(rnd()<.4)plain[0].push({x:x+(rnd()-.5)*5,n:y+(rnd()-.5)*5,w:w*.5,d:d*.5,h:5+rnd()*2,r:face(x,y),k:near(x,y)})}
+const mesh=[town(1,named),town(0,plain[0]),town(1,plain[1])];
+// ground
+{const g=new THREE.PlaneGeometry(1300,1300,216,216);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,ht(p.getX(i),-p.getZ(i)));g.computeVertexNormals();
+S.add(new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U,vertexShader:`varying vec3 vW,vN;void main(){vW=position;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform float uClay,uT,uR;varying vec3 vW,vN;float ln(float v,float w){float f=fwidth(v);return(1.-smoothstep(w*.5,w*.5+1.,abs(fract(v-.5)-.5)/max(f,1e-5)))*clamp(1.4-f*2.2,0.,1.);}
+float hs(vec2 p){return fract(sin(dot(floor(p),vec2(12.9,78.2)))*43758.5);}
+void main(){float r=length(vW.xz);if(r>640.||r>uR)discard;vec3 n=normalize(vN);float h=vW.y;
+float c=ln(h/6.,.6)*.42+ln(h/30.,1.2)*.5;float gr=max(ln(vW.x/40.,.4),ln(vW.z/40.,.4))*.10;
+float up=smoothstep(14.,130.,h);vec3 low=vec3(.12,.52,.49),hi=vec3(.55,.95,.86);
+vec3 a=vec3(.012,.062,.060)+mix(low,hi,up)*(c+gr)+vec3(.05,.17,.16)*pow(1.-n.y,1.2)*1.6;
+float court=1.-smoothstep(20.,58.,r);a+=vec3(.55,.40,.16)*court*.5;
+a+=vec3(.4,1.,.9)*(.9*exp(-abs(r-uR)*.05)*step(uR,860.)+.8*smoothstep(634.,639.,r));a*=1.-.5*smoothstep(420.,630.,r)*step(r,633.);
+float sh=max(dot(n,normalize(vec3(-.55,.62,-.5))),0.);vec3 sand=mix(vec3(.83,.67,.45),vec3(.50,.42,.36),smoothstep(24.,70.,h)+ (1.-n.y)*.8);
+vec3 b=sand*(.20+.95*sh)*(.93+.07*hs(vW.xz*2.5))+vec3(.10,.07,.02)*court;b*=1.-.55*smoothstep(430.,640.,r);
+gl_FragColor=vec4(mix(a,b,uClay),1.);}`})))}
+// skirt and projector light
+{const n=160,P=[],I=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,x=Math.cos(a)*639,y=Math.sin(a)*639;P.push(x,ht(x,y),-y,x*.93,-60,-y*.93);if(i<n){const k=i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);
+S.add(new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,vertexShader:`varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float uClay,uT;varying vec3 v;void main(){float s=.7+.3*sin(v.y*1.4-uT*2.);float k=smoothstep(-60.,30.,v.y);gl_FragColor=vec4(mix(vec3(.02,.10,.095)+vec3(.10,.42,.38)*k*s*.55,vec3(.27,.20,.13)*(.4+k*.5),uClay),1.);}`})))}
+// ribbons: wadi bed and the Safa-Marwa course
+const lines=[];
+function ribbon(Q,w,c,dash){const cv=new THREE.CatmullRomCurve3(Q.map(q=>new THREE.Vector3(q[0],q[1],0))),n=140,P=[],V=[],I=[],len=cv.getLength();
+ for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),d=cv.getTangentAt(i/n);for(const s of[-1,1]){const x=p.x-d.y*w*s,y=p.y+d.x*w*s;P.push(x,Math.hypot(x,y)<636?ht(x,y)+.9:-9,-y);V.push(s,i/n*len)}if(i<n){const k=i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));g.setIndex(I);
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{...U,c:{value:col(c)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:`varying vec2 v;varying float r;void main(){v=uv;r=length(position.xz);gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,fragmentShader:`uniform vec3 c;uniform float uT,uR;varying vec2 v;varying float r;void main(){if(r>uR||r>632.)discard;float a=${dash?'smoothstep(.45,.55,fract(v.y/14.-uT*.35))*.85':'.20*(1.-v.x*v.x)'};gl_FragColor=vec4(c,a);}`}));S.add(m)}
+ribbon(WADI,11,'#d9b06a',0);ribbon(MAS,1.8,'#fff3d6',1);
+// Kaaba as built by Quraysh: raised door to the north-east, Hijr to the north-west
+const K=new THREE.Group();K.position.set(0,ht(0,0),0);K.rotation.y=.576;S.add(K);
+const km=(c,g,cl)=>new THREE.ShaderMaterial({uniforms:{...U,c:{value:col(c)},k:{value:col(cl)}},side:THREE.DoubleSide,vertexShader:`varying vec2 v;varying vec3 n,p;void main(){v=uv;n=normalize(mat3(modelMatrix)*normal);p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform vec3 c,k;uniform float uClay;varying vec2 v;varying vec3 n,p;void main(){vec2 f=fwidth(v);vec2 e=min(v,1.-v)/max(f,1e-5);float d=1.-smoothstep(.8,2.2,min(e.x,e.y));float l=max(dot(n,normalize(vec3(-.4,.6,.35))),0.);float b=${g?'step(.5,fract(p.y*.93+.2))':'0.'};
+ vec3 h=c*(.16+.22*l+.16*b)+c*d*.95;vec3 m=k*(.40+.75*l)*(1.-.34*b);gl_FragColor=vec4(mix(h,m,uClay),1.);}`});
+{const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);K.add(o);return o},wall=km('#ffc65c',1,'#b9a184'),dk=km('#fff0c9',0,'#5d3b1e');
+add(new THREE.BoxGeometry(11.2,8.8,12.8),wall,0,4.4,0);add(new THREE.BoxGeometry(12.4,.7,14),km('#ffc65c',0,'#8d7a63'),0,.2,0);
+add(new THREE.BoxGeometry(.4,3.6,1.9),dk,5.7,4,3.1);add(new THREE.BoxGeometry(.8,.8,.8),km('#ffffff',0,'#17120f'),5.5,1.5,6.3);
+add(new THREE.CylinderGeometry(6.6,6.6,1.3,28,1,true,Math.PI/2,Math.PI),km('#ffc65c',0,'#b9a184'),0,.6,-8.2);}
+{const z=new THREE.Mesh(new THREE.CylinderGeometry(2,2.2,1.4,18),km('#8fe0ff',0,'#8f8069'));z.position.set(22,ht(22,6)+.6,-6);S.add(z)}
+// beams over named places
+const beams=[];
+{const mk=(x,n,y,l,c,w,id)=>{const g=new THREE.CylinderGeometry(w,w,l,8,1,true);g.translate(0,l/2,0);const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{...U,c:{value:col(c)},l:{value:l},on:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,vertexShader:`varying float y;void main(){y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform vec3 c;uniform float l,on,uClay;varying float y;void main(){float k=1.-y/l;gl_FragColor=vec4(c,(k*.55+.12)*(1.-uClay*.45)+on*.4*k);}`}));m.position.set(x,y,-n);S.add(m);beams.push([m,id]);return m};
+for(const h of H){h.top=h.s?h.top:ht(0,0)+8.8;h.beam=h.s?10+h.p*3.2:62;mk(h.x,h.n,h.top,h.beam,COL[h.g],h.s?.42:.6,h.id)}
+for(const p of PL)if(p[2]>=40)mk(p[0],p[1],ht(p[0],p[1]),p[2],'#dfe9ff',.9,'')}
+// labels
+const LB=[];
+const mkL=(tag,pri,pos,names,cls,c,h)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(c)e.style.setProperty('--c',c);if(h)e.onclick=()=>pick(h);$('labels').append(e);LB.push({e,pri,pos,names,h,cls})};
+for(const h of H)mkL('button',h.p,new THREE.Vector3(h.x,h.top+h.beam,-h.n),h.name,'',COL[h.g],h);
+for(const p of PL)mkL('span',p[4]-.5,new THREE.Vector3(p[0],ht(p[0],p[1])+p[2],-p[1]),p[3],'','');
+for(const k in CL)mkL('span',20,new THREE.Vector3(CL[k][0],ht(CL[k][0],CL[k][1])+30,-CL[k][1]),[CL[k][2][0],CL[k][2][1].replace('بني','بنو')],'big',CL[k][3]);
+LB.sort((a,b)=>b.pri-a.pri);
+const measure=()=>{for(const l of LB){l.e.textContent=l.names[li()];l.w=l.e.offsetWidth;l.hh=l.e.offsetHeight}};
+// camera
+const small=()=>innerWidth<=720,V={t:new THREE.Vector3(60,14,-60),d:900,a:-.42,p:.92},G={t:V.t.clone(),d:900,a:-.42,p:.92};
+const homeV=()=>{G.t.set(55,14,-50);G.d=small()?1010:800;G.p=.90};homeV();Object.assign(V,{d:G.d*1.5,p:.5});V.t.copy(G.t);
+let ox=0,oy=0,spin=!calm,W=1,HH=1,run=true;
+const size=()=>{W=innerWidth;HH=innerHeight;R.setSize(W,HH,false);C.aspect=W/HH;C.updateProjectionMatrix()};size();addEventListener('resize',size);
+const setSpin=v=>{spin=v;$('spin').setAttribute('aria-pressed',v)};setSpin(spin);
+api={go(h){setSpin(false);G.t.set(h.x,h.top+8,-h.n);G.d=h.s?(small()?250:210):170;G.p=1.0;U.uSel.value.set(h.x,-h.n,1)},home(){homeV();U.uSel.value.z=-1},lang(){measure()}};
+measure();document.fonts?.ready.then(measure);
+const cv=R.domElement,pt=new Map();let moved=0,pd=0,mid=null;
+const pan=(dx,dy)=>{const s=V.d*.0011,c=Math.cos(G.a),n=Math.sin(G.a);G.t.x-=(dx*c+dy*n)*s;G.t.z-=(dy*c-dx*n)*s;const l=Math.hypot(G.t.x,G.t.z);if(l>560)G.t.x*=560/l,G.t.z*=560/l};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY,e.button||e.shiftKey]);if(pt.size==1)moved=0;pd=0});
+cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];o[0]=e.clientX;o[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(moved>8)setSpin(false);
+ if(pt.size==1){if(o[2])pan(dx,dy);else{G.a-=dx*.006;G.p=Math.max(.08,Math.min(1.42,G.p-dy*.005))}}
+ else{const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)G.d=Math.max(70,Math.min(1500,G.d*pd/d));pd=d;pan(dx/2,dy/2)}});
+const up=e=>{const was=pt.size;pt.delete(e.pointerId);pd=0;if(e.type=='pointerup'&&was==1&&moved<8)tap(e.clientX,e.clientY)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();G.d=Math.max(70,Math.min(1500,G.d*Math.exp(e.deltaY*.0011)))},{passive:false});
+const ray=new THREE.Raycaster();let tt;
+function tap(x,y){ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/HH*2),C);if(ray.intersectObject(K,true).length)return pick(H[0]);const r=ray.intersectObjects(mesh)[0];if(!r)return;const a=r.object.userData[r.instanceId];if(a.id)return pick(a);
+ $('tip').textContent=a.k?t('unk')+CL[a.k][2][li()]+'.':t('unk2');$('tip').style.visibility='visible';clearTimeout(tt);tt=setTimeout(()=>$('tip').style.visibility='hidden',3200)}
+$('spin').onclick=()=>setSpin(!spin);$('north').onclick=()=>{setSpin(false);G.a=Math.round(G.a/(2*Math.PI))*2*Math.PI};
+let clay=0,clan=0;const tog=(b,v)=>b.setAttribute('aria-pressed',!!v);
+$('look').onclick=()=>{clay=1-clay;tog($('look'),clay)};$('clans').onclick=()=>{clan=1-clan;tog($('clans'),clan)};
+const v=new THREE.Vector3();
+function labels(){const box=[],pr=$('panel').getBoundingClientRect(),hd=$('head').getBoundingClientRect(),tl=$('tools').getBoundingClientRect();
+ for(const b of[pr,hd,tl])box.push([b.left,b.top,b.right,b.bottom]);
+ const show=l=>{if(l.cls=='big'?!clan:false)return 0;if(clan&&l.cls!='big'&&l.pri<8&&l.h!=sel)return 0;v.copy(l.pos).project(C);if(v.z>1)return 0;let x=(v.x+1)/2*W-l.w/2,y=(1-v.y)/2*HH-l.hh;if(l.h&&l.h==sel){x=Math.max(8,Math.min(W-l.w-8,x));y=Math.max(small()?124:130,y);if(small()&&y<270)x=L=='ar'?Math.max(x,96):Math.min(x,W-l.w-96)}if(x<4||y<4||x+l.w>W-4||y>HH)return 0;for(const b of box)if(x<b[2]+4&&x+l.w>b[0]-4&&y<b[3]+3&&y+l.hh>b[1]-3)return 0;box.push([x,y,x+l.w,y+l.hh]);l.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;return 1};
+ const far=V.d>620;for(const l of[...LB.filter(l=>l.h&&l.h==sel),...LB.filter(l=>!l.h||l.h!=sel)]){const s=(far&&l.pri<(small()?6.4:4)&&l.h!=sel)||U.uR.value<700?0:show(l);l.e.style.visibility=s?'visible':'hidden';if(l.h)l.e.classList.toggle('on',l.h==sel)}}
+let last=performance.now();
+function step(dt){U.uT.value+=calm?0:dt;const k=calm?1:1-Math.exp(-dt*3.6);if(spin)G.a+=dt*.055;
+ V.t.lerp(G.t,k);for(const q of['d','a','p'])V[q]+=(G[q]-V[q])*k;U.uClay.value+=(clay-U.uClay.value)*k;U.uClan.value+=(clan-U.uClan.value)*k;if(U.uR.value<900)U.uR.value+=dt*(120+U.uR.value*.8);
+ const pr=$('panel').getBoundingClientRect(),tx=small()?0:(L=='ar'?-1:1)*(sel?.5:.35)*pr.width,ty=small()?Math.min(pr.height,HH*.5)*.5:0;ox+=(tx-ox)*k;oy+=(ty-oy)*k;C.setViewOffset(W,HH,ox,oy,W,HH);
+ const s=Math.sin(V.p);C.position.set(V.t.x+Math.sin(V.a)*s*V.d,V.t.y+Math.cos(V.p)*V.d,V.t.z+Math.cos(V.a)*s*V.d);
+ const g=ht(C.position.x,-C.position.z)+6;if(Math.hypot(C.position.x,C.position.z)<640&&C.position.y<g)C.position.y=g;C.lookAt(V.t);C.updateMatrixWorld();
+ for(const[m,id]of beams)m.material.uniforms.on.value=sel&&sel.id==id?1:0;
+ $('north').firstElementChild.style.transform=`rotate(${V.a}rad)`;R.render(S,C);labels()}
+function loop(n){if(run){const dt=Math.min(.06,(n-last)/1000);last=n;step(dt);requestAnimationFrame(loop)}}
+document.addEventListener('visibilitychange',()=>{const w=run;run=!document.hidden;if(run&&!w){last=performance.now();requestAnimationFrame(loop)}});
+if(/hold/.test(self.name)){self.step=step;self.count=plain.map(a=>a.length)}else requestAnimationFrame(loop);
+if(sel)api.go(sel);$('fail').remove();
+}catch(e){console.error(e);if($('fail'))$('fail').textContent=t('load')}
+}
+</script>
+</body>
+</html>
