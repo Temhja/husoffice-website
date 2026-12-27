@@ -36,7 +36,7 @@ nav{position:absolute;z-index:8;top:calc(12px + env(safe-area-inset-top,0px));in
 
 .scene{position:absolute;inset:0;transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
 .scene.off{opacity:0;pointer-events:none;transform:scale(1.08)}
-#tray{position:absolute;left:50%;top:calc(50% + 28px);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);transition:transform .7s cubic-bezier(.2,.9,.25,1.1)}
+#tray{position:absolute;left:50%;top:calc(50% + var(--oy));width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);transition:transform .7s cubic-bezier(.2,.9,.25,1.1)}
 #tray>.base{width:100%;height:100%}
 #tray::before{content:"";position:absolute;inset:-9%;top:-3%;background:radial-gradient(closest-side,rgba(0,0,0,.62) 78%,transparent)}
 #tray>*{position:absolute}
@@ -50,7 +50,16 @@ nav{position:absolute;z-index:8;top:calc(12px + env(safe-area-inset-top,0px));in
 .sk{position:absolute;left:50%;width:var(--sw);aspect-ratio:1200/180;translate:-50% -50%;cursor:grab;touch-action:none;transition:top .5s cubic-bezier(.2,.9,.25,1.08)}
 .sk img{width:100%;height:100%}
 .sk.drag{transition:none;z-index:9}
-.hint{position:absolute;z-index:7;inset-inline:0;bottom:14px;text-align:center;pointer-events:none;transition:opacity .4s}
+.dim{position:absolute;left:50%;translate:-50% 0;height:26px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap;direction:ltr;transition:width .7s cubic-bezier(.2,.9,.25,1.1),top .7s cubic-bezier(.2,.9,.25,1.1),opacity .3s}
+.dim::before,.dim::after{content:"";flex:1;height:12px;background:linear-gradient(currentColor,currentColor) 50% 50%/100% 2px no-repeat}
+.dim::before{border-left:2px solid}.dim::after{border-right:2px solid}
+.fin .dim{opacity:0}
+.sizes{display:flex;gap:6px;margin-bottom:12px;direction:ltr}
+.sizes button{flex:1;height:44px;border-radius:99px;background:#f3e2c4;font-weight:700;font-size:17px;transition:background .25s,color .25s}
+.sizes button.on{background:var(--ink);color:var(--cream)}
+.sizes button.no{opacity:.4}
+.szt{margin:0 2px 6px;font-size:14px;font-weight:600;color:#6b5236}
+.hint{position:absolute;z-index:7;inset-inline:0;top:calc(74px + env(safe-area-inset-top,0px));text-align:center;pointer-events:none;transition:opacity .4s}
 .hint span{display:inline-block;padding:8px 18px;border-radius:99px;background:rgba(4,28,32,.8);font-size:15px}
 .gone{opacity:0}
 
@@ -92,7 +101,8 @@ nav{position:absolute;z-index:8;top:calc(12px + env(safe-area-inset-top,0px));in
 .ghost img{width:100%}
 
 @media (max-width:899px){.add b{font-size:14px;white-space:nowrap}#sGrill b{font-size:13px}#coals,#hot{background-size:112% 100%}}
-@media (max-height:640px){.add{height:128px}#go{height:50px}}
+@media (max-height:780px){.add{height:134px}.szt{display:none}.sizes{margin-bottom:10px}}
+@media (max-height:640px){.add{height:112px}#sTray .ph img{max-height:62px}.sizes button{height:38px}#go{height:50px}}
 @media (min-width:900px) and (min-aspect-ratio:1/1){
  #app{grid-template-rows:none;grid-template-columns:420px minmax(0,1fr)}
  #stage{grid-column:2;grid-row:1}#panel{grid-column:1;grid-row:1;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:28px}
@@ -110,13 +120,14 @@ nav{position:absolute;z-index:8;top:calc(12px + env(safe-area-inset-top,0px));in
    <div class="tabs"><button id="tTray" class="on" aria-pressed="true">الصينية</button><button id="tGrill" aria-pressed="false">المنقلة</button></div>
    <button class="round" id="clear" aria-label="فرّغ وابدأ من جديد"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.3 6.2M4 5v6h6"/></svg></button>
   </nav>
-  <section class="scene" id="vTray"><div id="tray"><img class="base" src="img/tray.webp" alt="صينية تمن مشكل"></div></section>
+  <section class="scene" id="vTray"><div id="tray"><img class="base" src="img/tray.webp" alt="صينية تمن مشكل"></div><div class="dim" id="dim"></div></section>
   <section class="scene off" id="vGrill"><div id="coals"></div><div id="hot"></div></section>
   <canvas id="fx" aria-hidden="true"></canvas>
   <div class="hint" id="hint"><span id="hintT">دوس على القطعة أو اسحبها للصينية</span></div>
   <div id="end"><h1>ألف عافية</h1><p id="endT"></p><button id="again">ابنِ وحدة ثانية</button></div>
  </main>
  <aside id="panel">
+  <div id="szBox"><p class="szt" id="szL">قياس الصينية (سم)</p><div class="sizes" id="sizes" role="group" aria-labelledby="szL"></div></div>
   <div class="shelf" id="sTray"></div>
   <div class="shelf" id="sGrill" hidden></div>
   <div class="bar"><button id="sum" aria-label="المجموع، دوس حتى تخفي السعر أو تظهره"><small id="what"></small><span id="tot"></span></button><button id="go">جاهزة</button></div>
@@ -138,15 +149,17 @@ const GRILL=[
  {k:'kebab_c',n:'كباب دجاج',p:[5000,10000,15000]},
  {k:'tikka_c',n:'تكة دجاج',p:[5000,10000,14000]},
  {k:'maalak',n:'معلاك',p:[6000,12000,20000]}];
-const MAXT=8, MAXG=9;
-let S={mode:'tray',tray:[],grill:[],price:true,id:1}, fin=false, shown=0;
+// tray diameter in cm, and how many pieces fit
+const SIZES=[[30,2],[35,3],[40,4],[45,6],[50,8],[55,10]];
+const MAXT=10, MAXG=9;
+let S={mode:'tray',tray:[],grill:[],price:true,id:1,size:35}, fin=false, shown=0;
 const els=new Map();
 const def=k=>TRAY.find(x=>x.k===k)||GRILL.find(x=>x.k===k);
 const list=()=>S[S.mode];
 const cnt=(l,k)=>l.filter(x=>x.k===k).length;
 
 /* prices */
-const QZ=[0,19000,35000,54000,70000,89000,104000,122000,140000];
+const QZ=[0,19000,35000,54000,70000,89000,104000,122000,140000,158000,165000];
 const COMBO={'1,1':32000,'2,1':51000,'1,2':45000}, CH=[0,12000,23000,37000];
 function total(){
  if(S.mode==='grill')return GRILL.reduce((a,g)=>{const n=cnt(S.grill,g.k);return a+Math.floor(n/3)*g.p[2]+(n%3?g.p[n%3-1]:0)},0);
@@ -155,7 +168,11 @@ function total(){
  if(!j&&!r&&COMBO[q+','+h])return COMBO[q+','+h];
  return QZ[q]+j*30000+r*35000+h*13000;
 }
-const CHN=['','نص دجاجة','دجاجة كاملة','دجاجة ونص','دجاجتين','دجاجتين ونص','3 دجاجات','3 دجاجات ونص','4 دجاجات'];
+const CHN=['','نص دجاجة','دجاجة كاملة','دجاجة ونص','دجاجتين','دجاجتين ونص','3 دجاجات','3 دجاجات ونص','4 دجاجات','4 دجاجات ونص','5 دجاجات'];
+// the chosen size, or the first bigger one that holds the pieces
+const cm=(n=S.tray.length)=>Math.max(S.size,SIZES.find(s=>s[1]>=n)[0]);
+// pieces keep their real size, so they look smaller on a bigger tray
+const rel=c=>36/c, view=c=>.7+.3*(c-30)/25;
 const cn=(n,one,two,pl)=>n===1?one:n===2?two:n+' '+pl;
 function words(){
  const o=[];
@@ -170,17 +187,18 @@ function words(){
 const RING={1:[[0,0,0]],2:[[-.2,-.06,-8],[.2,.07,14]],3:[[0,-.2,0],[-.21,.13,-10],[.21,.14,16]],4:[[-.19,-.19,0],[.19,-.18,20],[-.19,.19,-14],[.19,.19,8]]};
 function slot(i,n){
  if(RING[n])return RING[n][i];
- const mid=n>5, m=mid?n-1:n; if(mid&&i===n-1)return [0,0,10];
- const a=(-90+i*360/m)*Math.PI/180;return [.275*Math.cos(a),.275*Math.sin(a),(i*53)%50-25];
+ const c=n>8?2:n>5?1:0, m=n-c, R=n>7?.31:.285; if(i>=m)return c>1?[i===m?-.1:.1,i===m?.03:-.03,i===m?-12:18]:[0,0,10];
+ const a=(-90+i*360/m)*Math.PI/180;return [R*Math.cos(a),R*Math.sin(a),(i*53)%50-25];
 }
-const shrink=n=>n<2?1.35:n<3?1.12:n<4?.98:n<5?.88:n<7?.76:.68;
 function layout(){
- const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(w*(fin?1:.96),h-(fin?190:96));
+ const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(w*(fin?1:.96),h-(fin?190:112)),c=cm(),sc=view(c),oy=fin?0:14;
+ tray.style.setProperty('--oy',oy+'px');
+ $('dim').textContent='';$('dim').append(Object.assign(document.createElement('span'),{textContent:c+' سم',dir:'rtl'}));$('dim').style.width=d*sc+'px';$('dim').style.top=h/2+oy+d*sc/2+8+'px';
  tray.style.setProperty('--d',d+'px');
  const n=S.tray.length;
- tray.style.transform=fin?`translateY(${-Math.min(70,h*.09)}px)`:`scale(${n<3?.9:n<5?.95:1})`;
+ tray.style.transform=fin?`translateY(${-Math.min(70,h*.09)}px) scale(${sc})`:`scale(${sc})`;
  S.tray.forEach((p,i)=>{const e=els.get(p.id),t=def(p.k),[x,y,r]=slot(i,n);
-  e.style.width=t.w*shrink(n)*100+'%';e.style.left=50+(p.x??x)*100+'%';e.style.top=50+(p.y??y)*100+'%';e.style.rotate=(p.x!=null?p.r:r)+'deg'});
+  e.style.width=t.w*rel(c)*100+'%';e.style.left=50+(p.x??x)*100+'%';e.style.top=50+(p.y??y)*100+'%';e.style.rotate=(p.x!=null?p.r:r)+'deg'});
  const sw=Math.min(w*1.12,h*1.35);grill.style.setProperty('--sw',sw+'px');
  const top=fin?40:84,bot=h-(fin?210:56),m=S.grill.length,gap=m>1?Math.min(sw*.105,(bot-top-sw*.08)/(m-1)):0,y0=(top+bot)/2-gap*(m-1)/2;
  S.grill.forEach((p,i)=>els.get(p.id).style.top=y0+i*gap+'px');
@@ -193,8 +211,9 @@ function make(p){
 function add(k,at){
  const l=list(),mx=S.mode==='tray'?MAXT:MAXG;
  if(l.length>=mx){say(S.mode==='tray'?'الصينية امتلت':'المنقلة امتلت');return}
- const p={id:S.id++,k};if(at)Object.assign(p,at);l.push(p);
+ const was=cm(),p={id:S.id++,k};if(at)Object.assign(p,at);l.push(p);
  const e=make(p);layout();land(e,!!at);ui();
+ if(S.mode==='tray'&&cm()>was)say('كبرنا الصينية إلى '+cm()+' سم');
 }
 function land(e,near){
  if(!calm)e.firstChild.animate([{transform:`translateY(${near?-30:-150}px) scale(${near?1.2:1.7})`,opacity:near?1:0},{transform:'none',opacity:1,offset:.62,easing:'ease-out'},{transform:'scale(1.05,.94)',offset:.76},{transform:'none'}],{duration:near?380:560,easing:'cubic-bezier(.5,0,.9,.6)'});
@@ -213,6 +232,11 @@ function drop(id){
  if(e){e.style.pointerEvents='none';if(calm)e.remove();else e.animate([{opacity:1,scale:1},{opacity:0,scale:.7}],{duration:220}).onfinish=()=>e.remove()}
  layout();ui();
 }
+function pick(v){
+ const need=SIZES.find(s=>s[1]>=S.tray.length)[0];
+ if(v<need){say('هاي القطع تحتاج صينية '+need+' سم');return}
+ S.size=v;layout();ui();navigator.vibrate?.(8);
+}
 function minus(k){const p=[...list()].reverse().find(p=>p.k===k);if(p)drop(p.id)}
 let sayT;
 function say(t){$('hintT').textContent=t;$('hint').classList.remove('gone');clearTimeout(sayT);sayT=setTimeout(ui,1500)}
@@ -222,13 +246,15 @@ function shelf(id,a){$(id).innerHTML=a.map(t=>`<div class="it ${t.c||''}" data-k
 function ui(){
  clearTimeout(sayT);
  const isT=S.mode==='tray';
- $('vTray').classList.toggle('off',!isT);grill.classList.toggle('off',isT);$('sTray').hidden=!isT;$('sGrill').hidden=isT;
+ $('vTray').classList.toggle('off',!isT);grill.classList.toggle('off',isT);$('sTray').hidden=!isT;$('sGrill').hidden=isT;$('szBox').hidden=!isT;
+ const c=cm(),need=SIZES.find(s=>s[1]>=S.tray.length)[0];
+ document.querySelectorAll('#sizes button').forEach(b=>{const v=+b.dataset.v;b.classList.toggle('on',v===c);b.classList.toggle('no',v<need);b.setAttribute('aria-pressed',v===c)});
  for(const [b,on] of [[$('tTray'),isT],[$('tGrill'),!isT]]){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  document.querySelectorAll('.it').forEach(e=>{const n=cnt(S.tray,e.dataset.k)+cnt(S.grill,e.dataset.k);e.classList.toggle('has',n>0);e.querySelector('.qt').hidden=e.querySelector('.mn').hidden=!n;e.querySelector('.qt').textContent=n});
  const n=list().length;
  $('go').disabled=$('clear').disabled=!n;$('hint').classList.toggle('gone',n>0);
  $('hintT').textContent=isT?'دوس على القطعة أو اسحبها للصينية':'دوس على الشيش أو اسحبه للمنقلة';
- $('what').textContent=words()||(isT?'صينية تمن مشكل':'المنقلة جاهزة');
+ $('what').textContent=words()||(isT?'صينية تمن '+c+' سم':'المنقلة جاهزة');
  roll(total());$('tot').style.display=S.price?'':'none';
 }
 let rollR;
@@ -239,7 +265,7 @@ function roll(to){
 }
 function setMode(m){if(S.mode===m)return;S.mode=m;parts.length=0;ui();layout()}
 function clearAll(){[...list()].forEach(p=>drop(p.id))}
-function finish(on){fin=on;document.body.classList.toggle('fin',on);$('endT').textContent=words();
+function finish(on){fin=on;document.body.classList.toggle('fin',on);$('endT').textContent=(S.mode==='tray'?'صينية '+cm()+' سم: ':'')+words();if(!on)layout();
  if(on)for(let i=0;i<5;i++)setTimeout(()=>{const w=stage.clientWidth,h=stage.clientHeight;puff(w*(.2+Math.random()*.6),h*(.3+Math.random()*.25),5);if(S.mode==='grill')burst(w/2,h*.4,w*.3,'spark',40)},i*220)}
 
 /* dragging: from the shelf, and pieces already placed */
@@ -254,7 +280,7 @@ function fromShelf(ev,k,btn){
  follow(ev,v=>{
   if(!g&&Math.hypot(v.clientX-x0,v.clientY-y0)>10){
    g=document.createElement('div');g.className='ghost';const t=def(k),isT=S.mode==='tray';
-   g.style.width=(isT?tray.offsetWidth*t.w*shrink(S.tray.length+1):stage.clientWidth*.95)+'px';g.innerHTML=`<img src="img/${isT?t.img[0]:k}.webp" alt="">`;document.body.append(g)}
+   g.style.width=(isT?tray.offsetWidth*view(cm(Math.min(MAXT,S.tray.length+1)))*t.w*rel(cm(Math.min(MAXT,S.tray.length+1))):stage.clientWidth*.95)+'px';g.innerHTML=`<img src="img/${isT?t.img[0]:k}.webp" alt="">`;document.body.append(g)}
   if(g){g.style.left=v.clientX+'px';g.style.top=v.clientY-24+'px'}
  },(v,cancel)=>{
   if(!g){if(!cancel&&btn.contains(document.elementFromPoint(v.clientX,v.clientY)))add(k);return}
@@ -304,6 +330,8 @@ function frame(t){
 function size(){const r=Math.min(2,devicePixelRatio||1);vw=stage.clientWidth;vh=stage.clientHeight;cv.width=vw*r;cv.height=vh*r;g.setTransform(r,0,0,r,0,0);layout()}
 
 /* start */
+$('sizes').innerHTML=SIZES.map(s=>`<button data-v="${s[0]}" aria-label="${s[0]} سم">${s[0]}</button>`).join('');
+$('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.v)});
 shelf('sTray',TRAY);shelf('sGrill',GRILL);
 document.querySelectorAll('.it').forEach(e=>{const k=e.dataset.k,b=e.querySelector('.add');b.addEventListener('pointerdown',v=>fromShelf(v,k,b));b.addEventListener('click',v=>{if(v.detail===0)add(k)});e.querySelector('.mn').addEventListener('click',()=>minus(k))});
 $('tTray').addEventListener('click',()=>setMode('tray'));$('tGrill').addEventListener('click',()=>setMode('grill'));
@@ -313,7 +341,7 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 [...TRAY.map(t=>t.img[0]),...GRILL.map(x=>x.k)].forEach(n=>{new Image().src=`img/${n}.webp`});
 const ro=new ResizeObserver(size);ro.observe(stage);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-const boot=d=>{if(d?.tray&&d?.grill)S=d;[...S.tray,...S.grill].forEach(make);size();ui();if(!calm)requestAnimationFrame(frame)};
+const boot=d=>{if(d?.tray&&d?.grill)S={size:35,...d};[...S.tray,...S.grill].forEach(make);size();ui();if(!calm)requestAnimationFrame(frame)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
