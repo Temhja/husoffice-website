@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ابنِ بركرك</title>
+<meta name="description" content="ابنِ بركرك طبقة طبقة، أو عبّي سطلة الكنتاكي قطعة قطعة، والسعر يتحدث وياك.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d7141a">
+<meta property="og:title" content="ابنِ بركرك">
+<meta property="og:description" content="ابنِ بركرك طبقة طبقة، أو عبّي سطلة الكنتاكي قطعة قطعة.">
+<meta property="og:url" content="https://husoffice.com/burger/">
+<meta property="og:image" content="https://husoffice.com/burger/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=Lalezar&display=swap">
+<style>
+:root{color-scheme:light;--red:#d7141a;--dark:#a50d12;--ink:#2a0c0b;--mute:#79504d;--tint:#fdeceb;
+ --wall:var(--red);--type:#fff;--top:#fff;--topInk:var(--ink);--sub:var(--mute);--cta:var(--red);--ctaInk:#fff}
+/* the bucket scene is the same page with red and white swapped */
+.k{--wall:#fff;--type:var(--red);--top:var(--red);--topInk:#fff;--sub:#ffd9d7;--cta:#fff;--ctaInk:var(--red)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--top);color:var(--ink);font:500 16px/1.4 Alexandria,"Segoe UI",Tahoma,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+img{display:block;pointer-events:none;-webkit-user-drag:none}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+
+#stage{position:relative;overflow:hidden;background:var(--wall);transition:background .35s;touch-action:none}
+#counter{position:absolute;inset-inline:0;bottom:0;height:15%;background:var(--top);transition:background .35s}
+nav{position:absolute;z-index:60;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:14px;display:flex;justify-content:space-between;gap:10px}
+.tabs{display:flex;padding:4px;border-radius:99px;background:#fff;box-shadow:0 2px 0 var(--dark)}
+.k .tabs,.k .round{box-shadow:0 0 0 2px var(--red)}
+.tabs button{height:44px;padding:0 20px;border-radius:99px;font-weight:700;color:var(--red);transition:background .25s,color .25s}
+.tabs .on{background:var(--red);color:#fff}
+.round{width:52px;height:52px;border-radius:50%;background:#fff;color:var(--red);box-shadow:0 2px 0 var(--dark);display:grid;place-items:center;flex:none}
+.round:disabled{opacity:.45}
+#big{position:absolute;inset-inline:0;top:calc(76px + env(safe-area-inset-top,0px));margin:0;text-align:center;font:400 clamp(44px,15vw,84px)/1 Lalezar,Alexandria,sans-serif;color:var(--type);transition:opacity .35s,color .35s;pointer-events:none}
+#big.gone{opacity:0}
+#say{position:absolute;z-index:58;left:50%;translate:-50% 0;top:calc(76px + env(safe-area-inset-top,0px));padding:8px 18px;border-radius:99px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;white-space:nowrap;transition:opacity .25s;pointer-events:none}
+#say.gone{opacity:0}
+
+.scene{position:absolute;inset:0;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.scene.off{opacity:0;transform:translateX(-30%)}
+#vK.off{transform:translateX(30%)}
+.shadow{position:absolute;left:50%;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(42,8,6,.5),rgba(42,8,6,.28) 60%,transparent)}
+.ly,.pc,.sd{position:absolute;translate:-50% 0;transition:left .45s cubic-bezier(.2,.9,.25,1.08),bottom .45s cubic-bezier(.2,.9,.25,1.08),width .45s,rotate .45s}
+.ly img,.pc img,.sd img,.bk img{width:100%;height:auto}
+.pc{translate:-50% 50%}
+.drag{transition:none!important;opacity:.95}
+.bk{position:absolute;left:50%;translate:-50% 0;transition:width .45s,bottom .45s}
+.plus{position:absolute;z-index:59;translate:-50% -50%;padding:3px 14px 5px;border-radius:99px;background:#fff;color:var(--red);font:400 26px/1.25 Lalezar,Alexandria,sans-serif;box-shadow:0 2px 0 var(--dark);direction:ltr;pointer-events:none}
+.k .plus{background:var(--red);color:#fff}
+
+#panel{position:relative;z-index:70;background:var(--top);color:var(--topInk);padding:34px 0 calc(14px + env(safe-area-inset-bottom,0px));transition:background .35s}
+/* diner checker along the counter edge */
+#panel::before{content:"";position:absolute;top:0;inset-inline:0;height:20px;background:repeating-conic-gradient(var(--red) 0 25%,#fff 0 50%) 50% 0/20px 20px}
+#sub{display:flex;gap:4px;margin:0 10px 12px}
+#sub button{flex:1;height:44px;border-radius:99px;font-size:14px;font-weight:700;white-space:nowrap;color:var(--sub);transition:background .25s,color .25s}
+#sub .on{background:var(--cta);color:var(--ctaInk)}
+.shelf{display:flex;gap:9px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.shelf::-webkit-scrollbar{display:none}
+.it{position:relative;flex:0 0 clamp(98px,28.5vw,124px)}
+.add{width:100%;height:140px;border-radius:20px;background:var(--tint);color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:8px 4px 9px;touch-action:pan-x;transition:background .2s,box-shadow .2s,scale .15s}
+.k .add{background:#fff}
+.add:active{scale:.95}
+.add .ph{flex:1;width:100%;min-height:0;display:grid;place-items:center}
+.add .ph img{max-width:88%;max-height:74px;width:auto;height:auto}
+.add b{font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}
+.add small{font-size:15px;font-weight:700;line-height:1.3;color:var(--red);direction:ltr;font-variant-numeric:tabular-nums}
+.has .add{box-shadow:inset 0 0 0 3px var(--red)}
+.k .has .add{box-shadow:inset 0 0 0 3px var(--ink)}
+.qt{position:absolute;top:-7px;inset-inline-start:-3px;min-width:30px;height:30px;padding:0 8px;border-radius:99px;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;border:3px solid var(--top);pointer-events:none}
+.k .qt{background:var(--ink)}
+.mn{position:absolute;top:0;inset-inline-end:0;width:44px;height:44px;display:grid;place-items:center}
+.mn i{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 20px/1 Alexandria,sans-serif}
+.bar{display:flex;align-items:center;gap:12px;margin:12px 14px 0}
+.sum{flex:1}
+#what{display:block;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tot{display:block;font:400 36px/1.1 Lalezar,Alexandria,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;transform-origin:100% 50%}
+#tot u,#rTot u{text-decoration:none;font:600 15px Alexandria,sans-serif;margin-inline-start:6px}
+.cta{height:58px;padding:0 32px;border-radius:99px;background:var(--cta);color:var(--ctaInk);font-size:19px;font-weight:700;transition:opacity .2s,scale .15s}
+.cta:active{scale:.96}.cta:disabled{opacity:.4}
+.ghosty{height:58px;padding:0 24px;border-radius:99px;font-weight:700;box-shadow:inset 0 0 0 2px currentColor}
+
+#bill{padding:0 18px}
+#bill h2{margin:0 0 6px;font:400 30px/1.2 Lalezar,Alexandria,sans-serif}
+#rows{list-style:none;margin:0;padding:0;max-height:30vh;overflow-y:auto;touch-action:pan-y}
+#rows li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-weight:600;font-variant-numeric:tabular-nums}
+#rows li+li{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+#rTot{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 12px;padding-top:8px;border-top:3px solid currentColor;font:400 32px/1.2 Lalezar,Alexandria,sans-serif}
+.two{display:flex;gap:10px}.two>*{flex:1;padding:0 10px}
+
+.ghost{position:fixed;z-index:99;pointer-events:none;translate:-50% -50%;left:0;top:0}
+.ghost img{width:100%;height:auto}
+@media (max-width:374px){#sub button{font-size:12.5px}.tabs button{padding:0 15px}}
+@media (max-height:720px){.add{height:122px}.add .ph img{max-height:58px}#sub{margin-bottom:6px}.bar{margin-top:8px}}
+@media (max-height:600px){.add{height:104px}.add .ph img{max-height:42px}#big{font-size:40px}.cta,.ghosty{height:50px}#tot{font-size:30px}}
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+ #app{grid-template-rows:none;grid-template-columns:440px minmax(0,1fr)}
+ #stage{grid-column:2;grid-row:1}
+ #panel{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;padding:28px 28px 28px 20px}
+ #panel::before{top:0;bottom:0;height:auto;width:20px;inset-inline:auto 0}
+ .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;overflow:visible;padding:8px 14px}
+ .add{touch-action:none}#rows{max-height:50vh}.bar{margin-top:24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <main id="stage">
+  <div id="counter"></div>
+  <h1 id="big"></h1>
+  <nav>
+   <div class="tabs"><button id="tB">البركر</button><button id="tK">الكنتاكي</button></div>
+   <button class="round" id="clear" aria-label="فرّغ وابدأ من جديد"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.3 6.2M4 5v6h6"/></svg></button>
+  </nav>
+  <section class="scene" id="vB"><div class="shadow" id="shB"></div></section>
+  <section class="scene off" id="vK"><div class="shadow" id="shK"></div><div class="bk" id="bk0"><img src="img/bucket.webp" alt=""></div><div class="bk" id="bk1" style="z-index:40"><img src="img/bucket_front.webp" alt=""></div></section>
+  <div id="say" class="gone" role="status"></div>
+ </main>
+ <aside id="panel">
+  <div id="build">
+   <div id="sub"></div>
+   <div id="shelves"></div>
+   <div class="bar"><div class="sum"><small id="what"></small><span id="tot" aria-live="polite"></span></div><button class="cta" id="go">جاهز</button></div>
+  </div>
+  <div id="bill" hidden>
+   <h2 id="rH"></h2><ul id="rows"></ul><div id="rTot"></div>
+   <div class="two"><button class="ghosty" id="edit">عدّل عليه</button><button class="cta" id="again">من جديد</button></div>
+  </div>
+ </aside>
+</div>
+<script>
+/* ============ المنيو والأسعار: كل التعديل من هنا، p = السعر بالدينار ============
+   الأسعار الحالية أمثلة للتجربة، مو أسعار مطعم */
+const MENU={
+ burger:[
+  {tab:'لحم',items:[
+   {k:'beef',n:'لحم مشوي',p:3500},{k:'smash',n:'سماش',p:2500},{k:'crispy',n:'دجاج كرسبي',p:3000},{k:'grilled',n:'دجاج مشوي',p:3000}]},
+  {tab:'خضار',items:[
+   {k:'lettuce',n:'خس',p:250},{k:'tomato',n:'طماطة',p:250},{k:'pickle',n:'طرشي خيار',p:250},{k:'onion',n:'بصل',p:250},
+   {k:'caramel',n:'بصل مكرمل',p:500},{k:'jalapeno',n:'هالبينو',p:500},{k:'mushroom',n:'فطر',p:750}]},
+  {tab:'جبن',items:[
+   {k:'cheddar',n:'شيدر',p:750},{k:'swiss',n:'سويسري',p:1000},{k:'halloumi',n:'حلوم مشوي',p:1500}]},
+  {tab:'صوص',items:[
+   {k:'burgersauce',n:'صوص البركر',p:500},{k:'ketchup',n:'كتشب',p:250},{k:'mayo',n:'مايونيز',p:250},{k:'garlic',n:'ثومية',p:500},
+   {k:'bbq',n:'باربكيو',p:500},{k:'cheese',n:'صوص جبن',p:750},{k:'buffalo',n:'بافلو حار',p:500},{k:'mustard',n:'هني ماسترد',p:500}]},
+  {tab:'زيادة',items:[
+   {k:'egg',n:'بيض',p:750},{k:'bacon',n:'بيكن بقري',p:1500},{k:'rings',n:'حلقات بصل',p:1000}]},
+  {tab:'خبز',bun:true,items:[
+   {k:'sesame',n:'خبز سمسم',p:1000},{k:'brioche',n:'بريوش',p:1500},{k:'black',n:'خبز أسود',p:1500}]}],
+ bucket:[
+  {tab:'القطع',items:[
+   {k:'drum',n:'دبوس',p:1500},{k:'wing',n:'جناح',p:1000},{k:'breast',n:'صدر',p:2500},{k:'thigh',n:'فخذ',p:2000},
+   {k:'hot',n:'قطعة حارة',p:2250},{k:'strip',n:'ستربس',p:1250},{k:'popcorn',n:'بوبكورن دجاج',p:1500}]},
+  {tab:'الصلصات',side:true,items:[
+   {k:'c_garlic',n:'ثومية',p:500},{k:'c_ketchup',n:'كتشب',p:250},{k:'c_mayo',n:'مايونيز',p:250},{k:'c_burgersauce',n:'كوكتيل',p:500},
+   {k:'c_bbq',n:'باربكيو',p:500},{k:'c_cheese',n:'صوص جبن',p:750},{k:'c_buffalo',n:'بافلو حار',p:500},{k:'c_mustard',n:'هني ماسترد',p:500}]},
+  {tab:'المقبلات',side:true,items:[
+   {k:'fries',n:'فنگر',p:2000},{k:'slaw',n:'كولسلو',p:1000},{k:'corn',n:'ذرة',p:1000},{k:'roll',n:'صمونة',p:500}]}]
+};
+const MAX={layers:14,pieces:20,sides:10};
+/* ================================================================================ */
+{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const stage=$('stage'),fmt=v=>v.toLocaleString('en-US'),IQD='<u>د.ع</u>';
+// how each layer sits, as a share of the bun width: w width, t thickness, d how far it hangs over the layer below
+const FORM={beef:[.98,.125],smash:[1.1,.055],crispy:[1.04,.14],grilled:[1.02,.11],lettuce:[1.12,.055,.05],tomato:[.97,.06],pickle:[.92,.055],onion:[.96,.055],
+ caramel:[.96,.07,.01],jalapeno:[.93,.055],mushroom:[.96,.075],cheddar:[1.07,.03,.125],swiss:[1.05,.035,.125],halloumi:[.95,.085],egg:[1.02,.045],bacon:[1.12,.055],rings:[.98,.1]};
+const form=k=>FORM[k]||[.99,.025,.05];
+const BUN={y:.165,top:.43};
+// piece width as a share of the bucket width
+const PW={drum:.4,wing:.45,breast:.41,thigh:.41,hot:.41,strip:.36,popcorn:.37},TWO=['drum','wing','breast','thigh','strip'];
+const SIZE=[{max:6,n:'سطلة صغيرة',rows:[3,2,1],s:1},{max:12,n:'سطلة وسط',rows:[5,4,3],s:.88},{max:20,n:'سطلة عائلية',rows:[6,6,5,3],s:.78}];
+const flat=m=>m.flatMap(g=>g.items.map(t=>({...t,g})));
+const DEF={B:new Map(flat(MENU.burger).map(t=>[t.k,t])),K:new Map(flat(MENU.bucket).map(t=>[t.k,t]))};
+const BUNS=MENU.burger.find(g=>g.bun).items;
+let S={m:'B',B:[],K:[],D:[],bun:BUNS[0].k,tab:{B:0,K:0}},id=1,fin=false,shown=0;
+const els=new Map(),def=k=>DEF.B.get(k)||DEF.K.get(k),cnt=k=>[...S.B,...S.K,...S.D].filter(p=>p.k===k).length;
+const home=k=>DEF.B.has(k)?'B':DEF.K.get(k).g.side?'D':'K';
+const sum=a=>a.reduce((x,p)=>x+def(p.k).p,0);
+const total=()=>S.m==='B'?def(S.bun).p+sum(S.B):sum(S.K)+sum(S.D);
+const size=()=>SIZE.find(s=>s.max>=S.K.length)||SIZE.at(-1);
+const lines=()=>{const o=[],m=S.m==='B'?[{k:S.bun},...S.B]:[...S.K,...S.D];for(const p of m){const r=o.find(x=>x.k===p.k);r?r.c++:o.push({k:p.k,c:1})}return o};
+
+/* pieces of the scene */
+function box(cls,src,par){const e=document.createElement('div'),i=new Image();e.className=cls;i.src=`img/${src}.webp`;i.alt='';e.append(i);par.append(e);return e}
+const bunT=box('ly','sesame_top',$('vB')),bunB=box('ly','sesame_bot',$('vB'));bunT.style.zIndex=50;bunB.style.zIndex=1;
+let geo={};
+function layout(){
+ const w=stage.clientWidth,h=stage.clientHeight,safe=76,floor=h*.075;
+ {// burger: bottom bun, layers, then the top bun hovering until the burger is finished
+  const gap=fin?-.035:S.B.length?.2:.26,sumT=S.B.reduce((a,p)=>a+form(p.k)[1],0),u=BUN.y+sumT+gap+BUN.top;
+  const W=Math.min(w*.7,360,(h-floor-safe)/u),b=y=>floor+y*W;geo={W,floor,y:[]};
+  const put=(e,x,y,q)=>{e.style.left=w/2+x+'px';e.style.bottom=b(y)+'px';e.style.width=q*W+'px'};
+  put(bunB,0,0,1);let y=BUN.y;
+  S.B.forEach((p,i)=>{const [q,t,d=0]=form(p.k),e=els.get(p.id);geo.y.push([b(y),b(y+t)]);if(!e.classList.contains('drag'))put(e,0,y-d,q);e.style.zIndex=i+2;y+=t});
+  put(bunT,0,y+gap,1.01);bunT.style.rotate=fin||!S.B.length?'0deg':'-3deg';
+  $('shB').style.cssText+=`;top:${h-floor-W*.03}px;width:${W*1.16}px;height:${W*.2}px`;
+  geo.top=b(y+gap+BUN.top);
+ }
+ {// bucket: a mound of rows, front row lowest and nearest
+  const z=size(),front=S.D.length,cups=S.D.filter(p=>p.k.startsWith('c_')),sides=S.D.filter(p=>!p.k.startsWith('c_'));
+  const n=S.K.length,rows=[];let left=n;for(const r of z.rows){if(left<=0)break;rows.push(Math.min(r,left));left-=r}
+  const step=.12*z.s+.01,mound=.1+(rows.length?step*(rows.length-1)+.26*z.s:0),R=1.007,lift=front?Math.min(60,h*.1):0;
+  const B=Math.min(w*.66,340,(h-floor-safe-lift)/(R+Math.max(mound,.12))),base=floor+lift,rim=base+(R+KRIM)*B;
+  for(const e of [$('bk0'),$('bk1')]){e.style.width=B+'px';e.style.bottom=base+'px'}
+  $('shK').style.cssText+=`;top:${h-base-B*.04}px;width:${B*.98}px;height:${B*.2}px`;
+  let i=0;rows.forEach((c,r)=>{for(let j=0;j<c;j++,i++){const p=S.K[i],e=els.get(p.id);
+   const span=[.56,.5,.4,.26][r]*(z.s<.8?1.14:z.s<1?1.06:.94),x=c>1?(j/(c-1)-.5)*span*Math.min(1,c/(z.rows[r]||c)+.25):0;
+   e.style.zIndex=36-r*5+(j%2?1:0);if(e.classList.contains('drag'))continue;
+   e.style.left=w/2+x*B+'px';e.style.bottom=rim+(.035+r*step-Math.abs(x)*.1)*B+'px';e.style.width=PW[p.k]*z.s*B+'px';e.style.rotate=((p.id*47)%36-18)+x*30+'deg'}});
+  const row=(a,q,y,zi)=>{const m=a.length;if(!m)return;const s=Math.min(q,(w-24)/m*1.02),stp=Math.min(s*1.04,(w-16-s)/Math.max(m-1,1));a.forEach((p,j)=>{const e=els.get(p.id);e.style.zIndex=zi;if(e.classList.contains('drag'))return;e.style.left=w/2+(j-(m-1)/2)*stp+'px';e.style.bottom=y+'px';e.style.width=s+'px'})};
+  const both=cups.length&&sides.length;
+  // sides stand left and right of the bucket, cups in a row before it
+  const q=Math.min(104,w*.25);sides.forEach((p,j)=>{const e=els.get(p.id),k=j>>1;e.style.zIndex=44-k;if(e.classList.contains('drag'))return;
+   const out=Math.min(w/2-q/2-8,B*.62),x=Math.max(0,out-k*q*.5);e.style.left=w/2+(j%2?-x:x)+'px';e.style.bottom=floor+(cups.length?12:0)+k*7+'px';e.style.width=q+'px'});
+  row(cups,Math.min(74,w*.18),floor*.3,46);
+  geo.kTop=rim+mound*B;
+ }
+ $('big').classList.toggle('gone',fin||(S.m==='B'?geo.top:geo.kTop)>h-$('big').offsetTop-$('big').offsetHeight*.55);
+}
+const KRIM=-.134; // rim centre below the top edge of the bucket picture, in bucket widths
+
+/* add and remove */
+function add(k,near){
+ const t=def(k);
+ if(t.g.bun)return bun(k);
+ const l=S[home(k)],cap={B:MAX.layers,K:MAX.pieces,D:MAX.sides}[home(k)];
+ if(l.length>=cap)return say({B:'البركر وصل للسقف',K:'السطلة امتلت',D:'10 أشياء أكثر شي'}[home(k)]);
+ const was=size(),p={id:id++,k};
+ if(near!=null&&home(k)==='B')l.splice(near,0,p);else l.push(p);
+ const src=TWO.includes(k)&&cnt(k)%2===0?k+'2':k,e=box({B:'ly',K:'pc',D:'sd'}[home(k)],src,home(k)==='B'?$('vB'):$('vK'));
+ els.set(p.id,e);e.style.transition='none';layout();e.offsetWidth;e.style.transition='';
+ if(!calm)e.firstChild.animate([{transform:`translateY(${near!=null?-20:-190}px) scale(1.15)`,opacity:near!=null?1:0},{transform:'none',opacity:1,offset:.6,easing:'ease-out'},{transform:'scale(1.05,.9)',offset:.76},{transform:'none'}],{duration:near!=null?300:480,easing:'cubic-bezier(.5,0,.9,.6)'});
+ setTimeout(()=>navigator.vibrate?.(12),calm?0:280);
+ pop(e,'+'+fmt(t.p));ui();if(size()!==was&&home(k)==='K')say('كبرنا السطلة: '+size().n);
+}
+function pop(e,txt){
+ const c=document.createElement('div'),h=stage.clientHeight;c.className='plus';c.textContent=txt;stage.append(c);
+ const y=h-parseFloat(e.style.bottom)-20;c.style.left=Math.min(stage.clientWidth-60,stage.clientWidth*.5+Math.min(130,stage.clientWidth*.33))+'px';c.style.top=Math.max(150,y)+'px';
+ if(calm)return setTimeout(()=>c.remove(),800);
+ c.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.12)',offset:.2},{opacity:1,transform:'none',offset:.6},{opacity:0,transform:'translateY(-46px)'}],{duration:950,easing:'ease-out'}).onfinish=()=>c.remove();
+}
+function drop(pid){
+ for(const l of [S.B,S.K,S.D]){const i=l.findIndex(p=>p.id===pid);if(i>-1)l.splice(i,1)}
+ const e=els.get(pid);els.delete(pid);
+ if(e){if(calm)e.remove();else e.animate([{opacity:1,scale:1},{opacity:0,scale:.6}],{duration:200}).onfinish=()=>e.remove()}
+ layout();ui();
+}
+const minus=k=>{const p=[...S[home(k)]].reverse().find(p=>p.k===k);if(p)drop(p.id)};
+function bun(k){
+ if(S.bun===k)return;const d=def(k).p-def(S.bun).p;S.bun=k;bunT.firstChild.src=`img/${k}_top.webp`;bunB.firstChild.src=`img/${k}_bot.webp`;
+ if(!calm)for(const e of [bunT,bunB])e.firstChild.animate([{transform:'scale(.86)'},{transform:'scale(1.05)'},{transform:'none'}],{duration:320});
+ if(d)pop(bunT,(d>0?'+':'−')+fmt(Math.abs(d)));ui();
+}
+let sayT;function say(t){$('say').textContent=t;$('say').classList.remove('gone');$('big').classList.add('gone');clearTimeout(sayT);sayT=setTimeout(()=>{$('say').classList.add('gone');layout()},1500)}
+
+/* panel */
+const cats=()=>S.m==='B'?MENU.burger:MENU.bucket;
+$('shelves').innerHTML=[['B',MENU.burger],['K',MENU.bucket]].flatMap(([m,a])=>a.map((g,i)=>`<div class="shelf" data-m="${m}" data-i="${i}">${g.items.map(t=>`<div class="it" data-k="${t.k}"><button class="add" aria-label="ضيف ${t.n}، ${fmt(t.p)} دينار"><span class="ph"><img src="img/${g.tab==='صوص'?'c_'+t.k:t.k}_t.webp" alt="" loading="lazy"></span><b>${t.n}</b><small>${g.bun?'':'+'}${fmt(t.p)}</small></button><span class="qt" hidden></span><button class="mn" aria-label="شيل ${t.n}" hidden><i>−</i></button></div>`).join('')}</div>`)).join('');
+function tabs(){$('sub').innerHTML=cats().map((g,i)=>`<button data-i="${i}" aria-pressed="${i===S.tab[S.m]}" class="${i===S.tab[S.m]?'on':''}">${g.tab}</button>`).join('');
+ document.querySelectorAll('.shelf').forEach(e=>e.hidden=e.dataset.m!==S.m||+e.dataset.i!==S.tab[S.m])}
+function ui(){
+ const B=S.m==='B',n=B?S.B.length:S.K.length+S.D.length;
+ document.querySelectorAll('.it').forEach(e=>{const k=e.dataset.k,b=def(k).g.bun,c=b?+(S.bun===k):cnt(k);e.classList.toggle('has',c>0);e.querySelector('.qt').hidden=e.querySelector('.mn').hidden=b||!c;e.querySelector('.qt').textContent=c;if(b)e.firstElementChild.setAttribute('aria-pressed',!!c)});
+ $('what').textContent=B?(n?n===1?'طبقة وحدة':n===2?'طبقتين':n<11?n+' طبقات':n+' طبقة':'دوس على أي شي حتى تضيفه'):S.K.length?size().n+'، '+(S.K.length===1?'قطعة وحدة':S.K.length===2?'قطعتين':S.K.length<11?S.K.length+' قطع':S.K.length+' قطعة'):'دوس على قطعة وتنزل بيها';
+ $('go').disabled=$('clear').disabled=!n;roll(total());
+}
+let rr;
+function roll(to){
+ cancelAnimationFrame(rr);const from=shown,t0=performance.now(),put=v=>{shown=v;$('tot').innerHTML=fmt(v)+IQD};
+ if(calm||from===to||document.hidden)return put(to);
+ $('tot').animate([{transform:'scale(1)'},{transform:`scale(${to>from?1.14:.94})`},{transform:'scale(1)'}],{duration:320});
+ const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/420));k<1?(put(Math.round((from+(to-from)*(1-(1-k)**3))/250)*250),rr=requestAnimationFrame(f)):put(to)};rr=requestAnimationFrame(f);
+}
+function mode(m){
+ S.m=m;const B=m==='B';document.body.classList.toggle('k',!B);$('vB').classList.toggle('off',!B);$('vK').classList.toggle('off',B);
+ for(const [e,on] of [[$('tB'),B],[$('tK'),!B]]){e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)}
+ $('big').textContent=B?'ابنِ بركرك':'عبّي سطلتك';document.querySelector('meta[name=theme-color]').content=B?'#d7141a':'#ffffff';
+ $('go').textContent=B?'جاهز':'جاهزة';try{history.replaceState(null,'',B?'#':'#bucket')}catch{}
+ if(fin)finish(false);tabs();ui();layout();
+}
+function finish(on){
+ fin=on;$('build').hidden=on;$('bill').hidden=!on;$('clear').hidden=on;
+ if(on){$('rH').textContent=S.m==='B'?'بركرك جاهز، ألف عافية':'سطلتك جاهزة، ألف عافية';$('edit').textContent=S.m==='B'?'عدّل عليه':'عدّل عليها';
+  $('rows').innerHTML=lines().map(r=>`<li><span>${r.c>1?r.c+' × ':''}${def(r.k).n}</span><span dir="ltr">${fmt(def(r.k).p*r.c)}</span></li>`).join('');
+  $('rTot').innerHTML=`<span>المجموع</span><span>${fmt(total())}${IQD}</span>`;navigator.vibrate?.([15,60,25])}
+ layout();
+}
+function wipe(){for(const p of S.m==='B'?[...S.B]:[...S.K,...S.D])drop(p.id)}
+
+/* dragging */
+const inside=(x,y)=>{const r=stage.getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom};
+const slotAt=y=>{const b=stage.getBoundingClientRect().bottom-y;let i=0;while(i<geo.y.length&&b>(geo.y[i][0]+geo.y[i][1])/2)i++;return i};
+function follow(ev,move,end){
+ const pid=ev.pointerId,mv=v=>{if(v.pointerId===pid)move(v)},up=v=>{if(v.pointerId!==pid)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);end(v,v.type==='pointercancel')};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+}
+document.querySelectorAll('.it').forEach(it=>{
+ const k=it.dataset.k,b=it.querySelector('.add');let dragged=false;
+ b.addEventListener('click',()=>{if(!dragged)add(k)});
+ it.querySelector('.mn').addEventListener('click',()=>minus(k));
+ b.addEventListener('pointerdown',ev=>{
+  dragged=false;if(ev.button||def(k).g.bun)return;let g=null;const x0=ev.clientX,y0=ev.clientY;
+  follow(ev,v=>{
+   if(!g&&Math.hypot(v.clientX-x0,v.clientY-y0)>12){dragged=true;g=document.createElement('div');g.className='ghost';g.style.width=(home(k)==='B'?geo.W*form(k)[0]:home(k)==='K'?130:80)+'px';g.innerHTML=`<img src="img/${k}.webp" alt="">`;document.body.append(g)}
+   if(g){g.style.left=v.clientX+'px';g.style.top=v.clientY-30+'px'}
+  },(v,cancel)=>{if(!g)return;g.remove();if(!cancel&&inside(v.clientX,v.clientY-30))add(k,slotAt(v.clientY-30))});
+ });
+});
+// placed things: drag up or down to reorder the burger, drag off the stage to remove, tap to read the name
+function hit(x,y){
+ const r=stage.getBoundingClientRect(),b=r.bottom-y;
+ if(S.m==='B'){if(Math.abs(x-r.left-r.width/2)>geo.W*.55||!S.B.length)return;let i=geo.y.findIndex(q=>b>=q[0]&&b<q[1]);const last=geo.y.at(-1);if(i<0&&b>=last[1]&&b<last[1]+geo.W*.14)i=S.B.length-1;return S.B[i]}
+ return [...S.K,...S.D].filter(p=>{const q=els.get(p.id).getBoundingClientRect();return Math.hypot((x-q.left-q.width/2)/(q.width*.42),(y-q.top-q.height/2)/(q.height*.42))<1}).sort((a,c)=>els.get(c.id).style.zIndex-els.get(a.id).style.zIndex)[0];
+}
+stage.addEventListener('pointerdown',ev=>{
+ if(ev.button||fin||ev.target.closest('button'))return;const p=hit(ev.clientX,ev.clientY);if(!p)return;
+ const e=els.get(p.id),x0=ev.clientX,y0=ev.clientY,l0=parseFloat(e.style.left),b0=parseFloat(e.style.bottom);let on=false;
+ follow(ev,v=>{const dx=v.clientX-x0,dy=v.clientY-y0;if(!on&&Math.hypot(dx,dy)<8)return;on=true;e.classList.add('drag');
+  if(S.m==='B'&&inside(v.clientX,v.clientY)){const i=S.B.indexOf(p),j=Math.min(S.B.length-1,slotAt(v.clientY));if(j!==i&&i>-1){S.B.splice(i,1);S.B.splice(j,0,p);layout()}}
+  e.style.zIndex=57;e.style.left=l0+dx+'px';e.style.bottom=b0-dy+'px';e.style.opacity=inside(v.clientX,v.clientY)&&Math.abs(v.clientX-x0)<stage.clientWidth*.36?1:.45;
+ },(v,cancel)=>{
+  e.classList.remove('drag');e.style.opacity='';
+  if(!on){if(!cancel)say(def(p.k).n+' '+fmt(def(p.k).p));return}
+  if(!cancel&&(!inside(v.clientX,v.clientY)||Math.abs(v.clientX-x0)>=stage.clientWidth*.36))return drop(p.id);layout();
+ });
+});
+
+/* start */
+$('sub').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab[S.m]=+b.dataset.i;tabs()}});
+$('tB').addEventListener('click',()=>mode('B'));$('tK').addEventListener('click',()=>mode('K'));
+$('clear').addEventListener('click',wipe);$('go').addEventListener('click',()=>finish(true));$('edit').addEventListener('click',()=>finish(false));
+$('again').addEventListener('click',()=>{finish(false);wipe()});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+new ResizeObserver(layout).observe(stage);
+mode(location.hash==='#bucket'?'K':'B');document.fonts?.ready.then(layout);
+// full-size pictures come after the page is usable, so the first tap lands at once
+addEventListener('load',()=>setTimeout(()=>{for(const [k,t] of [...DEF.B,...DEF.K])for(const s of t.g.bun?[k+'_top',k+'_bot']:TWO.includes(k)?[k,k+'2']:[k])new Image().src=`img/${s}.webp`},300));
+}
+</script>
+</body>
+</html>
