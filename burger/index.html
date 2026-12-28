@@ -76,7 +76,12 @@ nav{position:absolute;z-index:60;top:calc(12px + env(safe-area-inset-top,0px));i
 .k .qt{background:var(--ink)}
 .mn{position:absolute;top:0;inset-inline-end:0;width:44px;height:44px;display:grid;place-items:center}
 .mn i{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 20px/1 Alexandria,sans-serif}
-.bar{display:flex;align-items:center;gap:12px;margin:12px 14px 0}
+#note{display:flex;align-items:center;gap:6px;height:52px;margin:10px 14px 0;padding-inline:14px 4px;border-radius:16px;background:#ffd23e;color:var(--ink)}
+#note.ok{background:var(--tint)}
+#nT{flex:1;margin:0;font-size:13.5px;font-weight:600;line-height:1.35}
+#nA{height:44px;padding:0 14px;border-radius:12px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
+#nX{width:40px;height:44px;display:grid;place-items:center}
+.bar{display:flex;align-items:center;gap:12px;margin:10px 14px 0}
 .sum{flex:1}
 #what{display:block;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tot{display:block;font:400 36px/1.1 Lalezar,Alexandria,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;transform-origin:100% 50%}
@@ -96,7 +101,7 @@ nav{position:absolute;z-index:60;top:calc(12px + env(safe-area-inset-top,0px));i
 .ghost{position:fixed;z-index:99;pointer-events:none;translate:-50% -50%;left:0;top:0}
 .ghost img{width:100%;height:auto}
 @media (max-width:374px){#sub button{font-size:12.5px}.tabs button{padding:0 15px}}
-@media (max-height:720px){.add{height:122px}.add .ph img{max-height:58px}#sub{margin-bottom:6px}.bar{margin-top:8px}}
+@media (max-height:720px){.add{height:122px}.add .ph img{max-height:58px}#sub{margin-bottom:6px}.bar,#note{margin-top:8px}#note{height:48px}}
 @media (max-height:600px){.add{height:104px}.add .ph img{max-height:42px}#big{font-size:40px}.cta,.ghosty{height:50px}#tot{font-size:30px}}
 @media (min-width:900px) and (min-aspect-ratio:1/1){
  #app{grid-template-rows:none;grid-template-columns:440px minmax(0,1fr)}
@@ -119,13 +124,14 @@ nav{position:absolute;z-index:60;top:calc(12px + env(safe-area-inset-top,0px));i
    <button class="round" id="clear" aria-label="فرّغ وابدأ من جديد"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.3 6.2M4 5v6h6"/></svg></button>
   </nav>
   <section class="scene" id="vB"><div class="shadow" id="shB"></div></section>
-  <section class="scene off" id="vK"><div class="shadow" id="shK"></div><div class="bk" id="bk0"><img src="img/bucket.webp" alt=""></div><div class="bk" id="bk1" style="z-index:40"><img src="img/bucket_front.webp" alt=""></div></section>
+  <section class="scene off" id="vK"><div class="shadow" id="shK"></div><div class="bk" id="bk0"><img src="img/bucket.webp" alt=""></div><div class="bk" id="bkF" style="z-index:3"><img src="img/friesbed.webp" alt=""></div><div class="bk" id="bk1" style="z-index:40"><img src="img/bucket_front.webp" alt=""></div></section>
   <div id="say" class="gone" role="status"></div>
  </main>
  <aside id="panel">
   <div id="build">
    <div id="sub"></div>
    <div id="shelves"></div>
+   <div id="note" role="status"><p id="nT"></p><button id="nA"></button><button id="nX" aria-label="أخفي الملاحظة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
    <div class="bar"><div class="sum"><small id="what"></small><span id="tot" aria-live="polite"></span></div><button class="cta" id="go">جاهز</button></div>
   </div>
   <div id="bill" hidden>
@@ -153,6 +159,8 @@ const MENU={
    {k:'egg',n:'بيض',p:750},{k:'bacon',n:'بيكن بقري',p:1500},{k:'rings',n:'حلقات بصل',p:1000}]},
   {tab:'خبز',bun:true,items:[
    {k:'sesame',n:'خبز سمسم',p:1000},{k:'brioche',n:'بريوش',p:1500},{k:'black',n:'خبز أسود',p:1500}]}],
+ // السطلة تبدي بالفنگر ليجوه، ووياها صمونتين وثومية بصفها (تنشال وتنزاد)
+ base:{n:'سطلة وبيها فنگر',p:2000},with:['roll','roll','c_garlic'],
  bucket:[
   {tab:'القطع',items:[
    {k:'drum',n:'دبوس',p:1500},{k:'wing',n:'جناح',p:1000},{k:'breast',n:'صدر',p:2500},{k:'thigh',n:'فخذ',p:2000},
@@ -160,10 +168,10 @@ const MENU={
   {tab:'الصلصات',side:true,items:[
    {k:'c_garlic',n:'ثومية',p:500},{k:'c_ketchup',n:'كتشب',p:250},{k:'c_mayo',n:'مايونيز',p:250},{k:'c_burgersauce',n:'كوكتيل',p:500},
    {k:'c_bbq',n:'باربكيو',p:500},{k:'c_cheese',n:'صوص جبن',p:750},{k:'c_buffalo',n:'بافلو حار',p:500},{k:'c_mustard',n:'هني ماسترد',p:500}]},
-  {tab:'المقبلات',side:true,items:[
-   {k:'fries',n:'فنگر',p:2000},{k:'slaw',n:'كولسلو',p:1000},{k:'corn',n:'ذرة',p:1000},{k:'roll',n:'صمونة',p:500}]}]
+  {tab:'صمون ومقبلات',side:true,items:[
+   {k:'roll',n:'صمون دائري',p:500},{k:'slaw',n:'كولسلو',p:1000},{k:'corn',n:'ذرة',p:1000},{k:'fries',n:'فنگر زيادة',p:2000}]}]
 };
-const MAX={layers:14,pieces:20,sides:10};
+const MAX={layers:14,pieces:20,sides:16};
 /* ================================================================================ */
 {
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -183,7 +191,7 @@ let S={m:'B',B:[],K:[],D:[],bun:BUNS[0].k,tab:{B:0,K:0}},id=1,fin=false,shown=0;
 const els=new Map(),def=k=>DEF.B.get(k)||DEF.K.get(k),cnt=k=>[...S.B,...S.K,...S.D].filter(p=>p.k===k).length;
 const home=k=>DEF.B.has(k)?'B':DEF.K.get(k).g.side?'D':'K';
 const sum=a=>a.reduce((x,p)=>x+def(p.k).p,0);
-const total=()=>S.m==='B'?def(S.bun).p+sum(S.B):sum(S.K)+sum(S.D);
+const total=()=>S.m==='B'?def(S.bun).p+sum(S.B):MENU.base.p+sum(S.K)+sum(S.D);
 const size=()=>SIZE.find(s=>s.max>=S.K.length)||SIZE.at(-1);
 const lines=()=>{const o=[],m=S.m==='B'?[{k:S.bun},...S.B]:[...S.K,...S.D];for(const p of m){const r=o.find(x=>x.k===p.k);r?r.c++:o.push({k:p.k,c:1})}return o};
 
@@ -191,38 +199,49 @@ const lines=()=>{const o=[],m=S.m==='B'?[{k:S.bun},...S.B]:[...S.K,...S.D];for(c
 function box(cls,src,par){const e=document.createElement('div'),i=new Image();e.className=cls;i.src=`img/${src}.webp`;i.alt='';e.append(i);par.append(e);return e}
 const bunT=box('ly','sesame_top',$('vB')),bunB=box('ly','sesame_bot',$('vB'));bunT.style.zIndex=50;bunB.style.zIndex=1;
 let geo={};
+/* every layer has one right place, whatever the order it was tapped in, from the bottom up:
+   sauce, lettuce, tomato, each meat with its cheese on it, the hot extras, the crunchy toppings, sauce again */
+const LOW=['lettuce','tomato'],HIGH=['caramel','mushroom','egg','bacon','rings','onion','pickle','jalapeno'];
+const cat=k=>DEF.B.get(k).g.tab,of=t=>S.B.filter(p=>cat(p.k)===t);
+function stack(){
+ const pick=a=>a.flatMap(k=>S.B.filter(p=>p.k===k)),m=of('لحم'),c=of('جبن'),sc=of('صوص'),mid=m.length?m.flatMap((p,i)=>[p,...c.filter((_,j)=>j%m.length===i)]):c;
+ return [...sc.map(p=>[p,0]),...[...pick(LOW),...mid,...pick(HIGH)].map(p=>[p,0]),...sc.map(p=>[p,1])];
+}
+const part=(p,i)=>els.get(i?p.id+'t':p.id);
 function layout(){
  const w=stage.clientWidth,h=stage.clientHeight,safe=76,floor=h*.075;
  {// burger: bottom bun, layers, then the top bun hovering until the burger is finished
-  const gap=fin?-.035:S.B.length?.2:.26,sumT=S.B.reduce((a,p)=>a+form(p.k)[1],0),u=BUN.y+sumT+gap+BUN.top;
-  const W=Math.min(w*.7,360,(h-floor-safe)/u),b=y=>floor+y*W;geo={W,floor,y:[]};
+  const gap=fin?-.035:S.B.length?.2:.26,V=stack(),sumT=V.reduce((a,[p])=>a+form(p.k)[1],0),u=BUN.y+sumT+gap+BUN.top;
+  const W=Math.min(w*.7,360,(h-floor-safe)/u),b=y=>floor+y*W;geo={W,floor,y:[],V};
   const put=(e,x,y,q)=>{e.style.left=w/2+x+'px';e.style.bottom=b(y)+'px';e.style.width=q*W+'px'};
   put(bunB,0,0,1);let y=BUN.y;
-  S.B.forEach((p,i)=>{const [q,t,d=0]=form(p.k),e=els.get(p.id);geo.y.push([b(y),b(y+t)]);if(!e.classList.contains('drag'))put(e,0,y-d,q);e.style.zIndex=i+2;y+=t});
+  V.forEach(([p,s],i)=>{const [q,t,d=0]=form(p.k),e=part(p,s);geo.y.push([b(y),b(y+t)]);if(!e.classList.contains('drag'))put(e,0,y-d,q);e.style.zIndex=i+2;y+=t});
   put(bunT,0,y+gap,1.01);bunT.style.rotate=fin||!S.B.length?'0deg':'-3deg';
   $('shB').style.cssText+=`;top:${h-floor-W*.03}px;width:${W*1.16}px;height:${W*.2}px`;
   geo.top=b(y+gap+BUN.top);
  }
  {// bucket: a mound of rows, front row lowest and nearest
-  const z=size(),front=S.D.length,cups=S.D.filter(p=>p.k.startsWith('c_')),sides=S.D.filter(p=>!p.k.startsWith('c_'));
+  const z=size(),front=S.D.length,cups=S.D.filter(p=>p.k.startsWith('c_')),sides=S.D.filter(p=>!p.k.startsWith('c_')&&p.k!=='roll'),rolls=S.D.filter(p=>p.k==='roll');
   const n=S.K.length,rows=[];let left=n;for(const r of z.rows){if(left<=0)break;rows.push(Math.min(r,left));left-=r}
-  const step=.12*z.s+.01,mound=.1+(rows.length?step*(rows.length-1)+.26*z.s:0),R=1.007,lift=front?Math.min(60,h*.1):0;
-  const B=Math.min(w*.66,340,(h-floor-safe-lift)/(R+Math.max(mound,.12))),base=floor+lift,rim=base+(R+KRIM)*B;
+  const step=.12*z.s+.01,mound=.16+(rows.length?step*(rows.length-1)+.26*z.s:0),R=1.007,lift=front?Math.min(60,h*.1):0;
+  const top=n?safe:$('big').offsetTop+$('big').offsetHeight+4,B=Math.min(w*.66,340,(h-floor-top-lift)/(R+Math.max(mound,.3))),base=floor+lift,rim=base+(R+KRIM)*B;
+  const F=$('bkF');F.style.width=B*.86+'px';F.style.bottom=rim-B*.125+'px';
   for(const e of [$('bk0'),$('bk1')]){e.style.width=B+'px';e.style.bottom=base+'px'}
   $('shK').style.cssText+=`;top:${h-base-B*.04}px;width:${B*.98}px;height:${B*.2}px`;
   let i=0;rows.forEach((c,r)=>{for(let j=0;j<c;j++,i++){const p=S.K[i],e=els.get(p.id);
    const span=[.56,.5,.4,.26][r]*(z.s<.8?1.14:z.s<1?1.06:.94),x=c>1?(j/(c-1)-.5)*span*Math.min(1,c/(z.rows[r]||c)+.25):0;
    e.style.zIndex=36-r*5+(j%2?1:0);if(e.classList.contains('drag'))continue;
-   e.style.left=w/2+x*B+'px';e.style.bottom=rim+(.035+r*step-Math.abs(x)*.1)*B+'px';e.style.width=PW[p.k]*z.s*B+'px';e.style.rotate=((p.id*47)%36-18)+x*30+'deg'}});
+   e.style.left=w/2+x*B+'px';e.style.bottom=rim+(.085+r*step-Math.abs(x)*.1)*B+'px';e.style.width=PW[p.k]*z.s*B+'px';e.style.rotate=((p.id*47)%36-18)+x*30+'deg'}});
   const row=(a,q,y,zi)=>{const m=a.length;if(!m)return;const s=Math.min(q,(w-24)/m*1.02),stp=Math.min(s*1.04,(w-16-s)/Math.max(m-1,1));a.forEach((p,j)=>{const e=els.get(p.id);e.style.zIndex=zi;if(e.classList.contains('drag'))return;e.style.left=w/2+(j-(m-1)/2)*stp+'px';e.style.bottom=y+'px';e.style.width=s+'px'})};
   const both=cups.length&&sides.length;
-  // sides stand left and right of the bucket, cups in a row before it
-  const q=Math.min(104,w*.25);sides.forEach((p,j)=>{const e=els.get(p.id),k=j>>1;e.style.zIndex=44-k;if(e.classList.contains('drag'))return;
-   const out=Math.min(w/2-q/2-8,B*.62),x=Math.max(0,out-k*q*.5);e.style.left=w/2+(j%2?-x:x)+'px';e.style.bottom=floor+(cups.length?12:0)+k*7+'px';e.style.width=q+'px'});
+  // round buns piled at the right of the bucket, other sides at its left, cups in a row before it
+  const q=Math.min(104,w*.25),out=Math.min(w/2-q/2-8,B*.62),up=floor+(cups.length?14:0),put=(p,x,y,z,s)=>{const e=els.get(p.id);e.style.zIndex=z;if(e.classList.contains('drag'))return;e.style.left=w/2+x+'px';e.style.bottom=y+'px';e.style.width=s+'px'};
+  sides.forEach((p,j)=>put(p,-out+j*q*.42,up+j*7,44-j,q));
+  const rs=q*.74,pr=[[0,0],[-.62,.1],[-.3,.62],[.12,.66],[-.1,1.22],[-.55,1.14],[.1,1.8],[-.35,1.74]];rolls.forEach((p,j)=>{const [x,y]=pr[j%8];put(p,out+q*.08+x*rs,up+(y+(j>7?.9:0))*rs*.62,44-(j&1),rs)});
   row(cups,Math.min(74,w*.18),floor*.3,46);
   geo.kTop=rim+mound*B;
  }
- $('big').classList.toggle('gone',fin||(S.m==='B'?geo.top:geo.kTop)>h-$('big').offsetTop-$('big').offsetHeight*.55);
+ $('big').classList.toggle('gone',fin||(S.m==='B'?geo.top:geo.kTop)>h-$('big').offsetTop-$('big').offsetHeight*.92);
 }
 const KRIM=-.134; // rim centre below the top edge of the bucket picture, in bucket widths
 
@@ -231,12 +250,14 @@ function add(k,near){
  const t=def(k);
  if(t.g.bun)return bun(k);
  const l=S[home(k)],cap={B:MAX.layers,K:MAX.pieces,D:MAX.sides}[home(k)];
- if(l.length>=cap)return say({B:'البركر وصل للسقف',K:'السطلة امتلت',D:'10 أشياء أكثر شي'}[home(k)]);
+ if(l.length>=cap)return say({B:'البركر وصل للسقف',K:'السطلة امتلت',D:'16 شي بصف السطلة أكثر شي'}[home(k)]);
  const was=size(),p={id:id++,k};
- if(near!=null&&home(k)==='B')l.splice(near,0,p);else l.push(p);
+ l.push(p);
  const src=TWO.includes(k)&&cnt(k)%2===0?k+'2':k,e=box({B:'ly',K:'pc',D:'sd'}[home(k)],src,home(k)==='B'?$('vB'):$('vK'));
- els.set(p.id,e);e.style.transition='none';layout();e.offsetWidth;e.style.transition='';
- if(!calm)e.firstChild.animate([{transform:`translateY(${near!=null?-20:-190}px) scale(1.15)`,opacity:near!=null?1:0},{transform:'none',opacity:1,offset:.6,easing:'ease-out'},{transform:'scale(1.05,.9)',offset:.76},{transform:'none'}],{duration:near!=null?300:480,easing:'cubic-bezier(.5,0,.9,.6)'});
+ els.set(p.id,e);const both=[e];
+ if(home(k)==='B'&&cat(k)==='صوص'){const t=box('ly',k,$('vB'));els.set(p.id+'t',t);both.push(t)}
+ both.forEach(x=>x.style.transition='none');layout();e.offsetWidth;both.forEach(x=>x.style.transition='');
+ if(!calm)both.forEach((x,i)=>x.firstChild.animate([{transform:`translateY(${near?-20:-190}px) scale(1.15)`,opacity:near?1:0},{transform:'none',opacity:1,offset:.6,easing:'ease-out'},{transform:'scale(1.05,.9)',offset:.76},{transform:'none'}],{duration:near?300:480,delay:i*140,fill:'backwards',easing:'cubic-bezier(.5,0,.9,.6)'}));
  setTimeout(()=>navigator.vibrate?.(12),calm?0:280);
  pop(e,'+'+fmt(t.p));ui();if(size()!==was&&home(k)==='K')say('كبرنا السطلة: '+size().n);
 }
@@ -248,8 +269,7 @@ function pop(e,txt){
 }
 function drop(pid){
  for(const l of [S.B,S.K,S.D]){const i=l.findIndex(p=>p.id===pid);if(i>-1)l.splice(i,1)}
- const e=els.get(pid);els.delete(pid);
- if(e){if(calm)e.remove();else e.animate([{opacity:1,scale:1},{opacity:0,scale:.6}],{duration:200}).onfinish=()=>e.remove()}
+ for(const q of [pid,pid+'t']){const e=els.get(q);els.delete(q);if(e){if(calm)e.remove();else e.animate([{opacity:1,scale:1},{opacity:0,scale:.6}],{duration:200}).onfinish=()=>e.remove()}}
  layout();ui();
 }
 const minus=k=>{const p=[...S[home(k)]].reverse().find(p=>p.k===k);if(p)drop(p.id)};
@@ -257,6 +277,46 @@ function bun(k){
  if(S.bun===k)return;const d=def(k).p-def(S.bun).p;S.bun=k;bunT.firstChild.src=`img/${k}_top.webp`;bunB.firstChild.src=`img/${k}_bot.webp`;
  if(!calm)for(const e of [bunT,bunB])e.firstChild.animate([{transform:'scale(.86)'},{transform:'scale(1.05)'},{transform:'none'}],{duration:320});
  if(d)pop(bunT,(d>0?'+':'−')+fmt(Math.abs(d)));ui();
+}
+/* notes that keep the order sensible: the first one that applies is shown. [id, applies, text, button, what it does]; soft ones can be hidden */
+let sure=false;const hid=new Set();
+const price=(...a)=>' +'+fmt(a.reduce((x,k)=>x+def(k).p,0)),go=t=>()=>{S.tab[S.m]=cats().findIndex(g=>g.tab===t);tabs()};
+const last=t=>()=>drop(of(t).at(-1).id),lastD=()=>drop(S.D.filter(p=>p.k.startsWith('c_')).at(-1).id);
+function notes(){
+ if(S.m==='B'){
+  const n=S.B.length,m=of('لحم').length,c=of('جبن').length,s=of('صوص').length,v=of('خضار').length,ck=cnt('crispy')+cnt('grilled');
+  return [
+   ['b0',!n,'ابدي باللحم، وكل شي تضيفه ينزل بمكانه الصح','','',1],
+   ['cheese0',c&&!m,'الجبن لازم يذوب فوق اللحم، اختار لحمك أول','اللحم',go('لحم')],
+   ['meat0',!m,'بركرك بعده بلا لحم','اللحم',go('لحم')],
+   ['meat4',m>3,'أكثر من 3 قطع لحم ما ينعض، شيل وحدة','شيل',last('لحم')],
+   ['sauce3',s>2,'صوصين يكفون، الزايد يغطي على طعم اللحم','شيل الأخير',last('صوص')],
+   ['cheese3',c>m*2,'الجبن صار أكثر من اللحم','شيل شريحة',last('جبن')],
+   ['tall',n>9,'صار عالي وصعب ينوكل باليد، خففه شوية','',''],
+   ['mix',ck&&ck<m,'لحم ودجاج سوة يضيّع الطعم، نوع واحد أطيب','',''],
+   ['fire',cnt('jalapeno')&&cnt('buffalo'),'هالبينو وبافلو سوة، يصير حار كلش','',''],
+   ['sauce0',!s,'بلا صوص يطلع ناشف','صوص البركر'+price('burgersauce'),()=>add('burgersauce')],
+   ['veg0',!v,'خس وطماطة يخففون الدسم','ضيفهم'+price('lettuce','tomato'),()=>{add('lettuce');add('tomato')}],
+   ['cheese1',!c&&!cnt('cheese'),'شريحة شيدر تكمّل اللحم','شيدر'+price('cheddar'),()=>add('cheddar')],
+   ['ok',1,'تركيبة مرتبة، بالعافية','','',1]];
+ }
+ const n=S.K.length,b=cnt('roll'),c=S.D.filter(p=>p.k.startsWith('c_')).length;
+ return [
+  ['k0',!n,'الفنگر صار ليجوه، هسه اختار قطع الدجاج','','',1],
+  ['roll0',!b,'السطلة بلا صمون؟','صمونة'+price('roll'),()=>add('roll')],
+  ['cup0',!c,'الدجاج يريد صلصة','ثومية'+price('c_garlic'),()=>add('c_garlic')],
+  ['cupX',c>2&&c>n,'الصلصات صارت أكثر من القطع','شيل وحدة',lastD],
+  ['rollX',b>3&&b>n*2,'الصمون صار هواية على هالقطع','شيل وحدة',()=>minus('roll')],
+  ['roll'+Math.floor(n/4),n>=b*3,'القطع كثرت والصمون قليل عليها','صمونة'+price('roll'),()=>add('roll')],
+  ['cup'+Math.floor(n/6),n>=c*6,'القطع كثرت والصلصة ما تكفي','ثومية'+price('c_garlic'),()=>add('c_garlic')],
+  ['hot',cnt('hot')>1&&!cnt('slaw'),'القطع حارة، الكولسلو يبرّدها','كولسلو'+price('slaw'),()=>add('slaw')],
+  ['ok',1,'سطلتك مرتبة، بالعافية','','',1]];
+}
+let act=null;
+function advise(){
+ const [i,,t,b,f,ok]=notes().find(x=>x[1]&&!hid.has(x[0]));
+ const fresh=$('nT').textContent!==t;$('nT').textContent=t;$('nA').textContent=b;$('nA').hidden=!b;$('nX').hidden=!!ok;$('note').className=ok?'ok':'';$('nX').onclick=()=>{hid.add(i);advise()};act=f;
+ if(fresh&&!calm)$('nT').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220});
 }
 let sayT;function say(t){$('say').textContent=t;$('say').classList.remove('gone');$('big').classList.add('gone');clearTimeout(sayT);sayT=setTimeout(()=>{$('say').classList.add('gone');layout()},1500)}
 
@@ -268,8 +328,9 @@ function tabs(){$('sub').innerHTML=cats().map((g,i)=>`<button data-i="${i}" aria
 function ui(){
  const B=S.m==='B',n=B?S.B.length:S.K.length+S.D.length;
  document.querySelectorAll('.it').forEach(e=>{const k=e.dataset.k,b=def(k).g.bun,c=b?+(S.bun===k):cnt(k);e.classList.toggle('has',c>0);e.querySelector('.qt').hidden=e.querySelector('.mn').hidden=b||!c;e.querySelector('.qt').textContent=c;if(b)e.firstElementChild.setAttribute('aria-pressed',!!c)});
- $('what').textContent=B?(n?n===1?'طبقة وحدة':n===2?'طبقتين':n<11?n+' طبقات':n+' طبقة':'دوس على أي شي حتى تضيفه'):S.K.length?size().n+'، '+(S.K.length===1?'قطعة وحدة':S.K.length===2?'قطعتين':S.K.length<11?S.K.length+' قطع':S.K.length+' قطعة'):'دوس على قطعة وتنزل بيها';
- $('go').disabled=$('clear').disabled=!n;roll(total());
+ $('what').textContent=B?(n?n===1?'طبقة وحدة':n===2?'طبقتين':n<11?n+' طبقات':n+' طبقة':'دوس على أي شي وينزل بمكانه'):S.K.length?size().n+'، '+(S.K.length===1?'قطعة وحدة':S.K.length===2?'قطعتين':S.K.length<11?S.K.length+' قطع':S.K.length+' قطعة'):'سطلة وبيها فنگر';
+ $('go').disabled=B?!n:!S.K.length;$('clear').disabled=B?!n:!S.K.length&&S.D.map(p=>p.k).join()===MENU.with.join();
+ sure=false;$('go').textContent=B?'جاهز':'جاهزة';advise();roll(total());
 }
 let rr;
 function roll(to){
@@ -282,21 +343,23 @@ function mode(m){
  S.m=m;const B=m==='B';document.body.classList.toggle('k',!B);$('vB').classList.toggle('off',!B);$('vK').classList.toggle('off',B);
  for(const [e,on] of [[$('tB'),B],[$('tK'),!B]]){e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)}
  $('big').textContent=B?'ابنِ بركرك':'عبّي سطلتك';document.querySelector('meta[name=theme-color]').content=B?'#d7141a':'#ffffff';
- $('go').textContent=B?'جاهز':'جاهزة';try{history.replaceState(null,'',B?'#':'#bucket')}catch{}
+ try{history.replaceState(null,'',B?'#':'#bucket')}catch{}
  if(fin)finish(false);tabs();ui();layout();
 }
 function finish(on){
  fin=on;$('build').hidden=on;$('bill').hidden=!on;$('clear').hidden=on;
  if(on){$('rH').textContent=S.m==='B'?'بركرك جاهز، ألف عافية':'سطلتك جاهزة، ألف عافية';$('edit').textContent=S.m==='B'?'عدّل عليه':'عدّل عليها';
   $('rows').innerHTML=lines().map(r=>`<li><span>${r.c>1?r.c+' × ':''}${def(r.k).n}</span><span dir="ltr">${fmt(def(r.k).p*r.c)}</span></li>`).join('');
+  if(S.m==='K')$('rows').insertAdjacentHTML('afterbegin',`<li><span>${MENU.base.n}</span><span dir="ltr">${fmt(MENU.base.p)}</span></li>`);
   $('rTot').innerHTML=`<span>المجموع</span><span>${fmt(total())}${IQD}</span>`;navigator.vibrate?.([15,60,25])}
  layout();
 }
-function wipe(){for(const p of S.m==='B'?[...S.B]:[...S.K,...S.D])drop(p.id)}
+function wipe(){hid.clear();const B=S.m==='B';for(const p of B?[...S.B]:[...S.K,...S.D])drop(p.id);if(!B)stock()}
+// what comes beside a new bucket
+function stock(){for(const k of MENU.with){const p={id:id++,k};S.D.push(p);els.set(p.id,box('sd',k,$('vK')))}layout();ui()}
 
 /* dragging */
 const inside=(x,y)=>{const r=stage.getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom};
-const slotAt=y=>{const b=stage.getBoundingClientRect().bottom-y;let i=0;while(i<geo.y.length&&b>(geo.y[i][0]+geo.y[i][1])/2)i++;return i};
 function follow(ev,move,end){
  const pid=ev.pointerId,mv=v=>{if(v.pointerId===pid)move(v)},up=v=>{if(v.pointerId!==pid)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);end(v,v.type==='pointercancel')};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
@@ -310,36 +373,39 @@ document.querySelectorAll('.it').forEach(it=>{
   follow(ev,v=>{
    if(!g&&Math.hypot(v.clientX-x0,v.clientY-y0)>12){dragged=true;g=document.createElement('div');g.className='ghost';g.style.width=(home(k)==='B'?geo.W*form(k)[0]:home(k)==='K'?130:80)+'px';g.innerHTML=`<img src="img/${k}.webp" alt="">`;document.body.append(g)}
    if(g){g.style.left=v.clientX+'px';g.style.top=v.clientY-30+'px'}
-  },(v,cancel)=>{if(!g)return;g.remove();if(!cancel&&inside(v.clientX,v.clientY-30))add(k,slotAt(v.clientY-30))});
+  },(v,cancel)=>{if(!g)return;g.remove();if(!cancel&&inside(v.clientX,v.clientY-30))add(k,true)});
  });
 });
-// placed things: drag up or down to reorder the burger, drag off the stage to remove, tap to read the name
+// placed things: drag off the stage to remove (a burger layer always returns to its place), tap to read the name
 function hit(x,y){
  const r=stage.getBoundingClientRect(),b=r.bottom-y;
- if(S.m==='B'){if(Math.abs(x-r.left-r.width/2)>geo.W*.55||!S.B.length)return;let i=geo.y.findIndex(q=>b>=q[0]&&b<q[1]);const last=geo.y.at(-1);if(i<0&&b>=last[1]&&b<last[1]+geo.W*.14)i=S.B.length-1;return S.B[i]}
- return [...S.K,...S.D].filter(p=>{const q=els.get(p.id).getBoundingClientRect();return Math.hypot((x-q.left-q.width/2)/(q.width*.42),(y-q.top-q.height/2)/(q.height*.42))<1}).sort((a,c)=>els.get(c.id).style.zIndex-els.get(a.id).style.zIndex)[0];
+ if(S.m==='B'){if(Math.abs(x-r.left-r.width/2)>geo.W*.55||!S.B.length)return;let i=geo.y.findIndex(q=>b>=q[0]&&b<q[1]);const last=geo.y.at(-1);if(i<0&&b>=last[1]&&b<last[1]+geo.W*.14)i=geo.V.length-1;return geo.V[i]}
+ return [[...S.K,...S.D].filter(p=>{const q=els.get(p.id).getBoundingClientRect();return Math.hypot((x-q.left-q.width/2)/(q.width*.42),(y-q.top-q.height/2)/(q.height*.42))<1}).sort((a,c)=>els.get(c.id).style.zIndex-els.get(a.id).style.zIndex)[0],0];
 }
 stage.addEventListener('pointerdown',ev=>{
- if(ev.button||fin||ev.target.closest('button'))return;const p=hit(ev.clientX,ev.clientY);if(!p)return;
- const e=els.get(p.id),x0=ev.clientX,y0=ev.clientY,l0=parseFloat(e.style.left),b0=parseFloat(e.style.bottom);let on=false;
+ if(ev.button||fin||ev.target.closest('button'))return;const [p,sd]=hit(ev.clientX,ev.clientY)||[];if(!p)return;
+ const e=part(p,sd),x0=ev.clientX,y0=ev.clientY,l0=parseFloat(e.style.left),b0=parseFloat(e.style.bottom);let on=false;
  follow(ev,v=>{const dx=v.clientX-x0,dy=v.clientY-y0;if(!on&&Math.hypot(dx,dy)<8)return;on=true;e.classList.add('drag');
-  if(S.m==='B'&&inside(v.clientX,v.clientY)){const i=S.B.indexOf(p),j=Math.min(S.B.length-1,slotAt(v.clientY));if(j!==i&&i>-1){S.B.splice(i,1);S.B.splice(j,0,p);layout()}}
   e.style.zIndex=57;e.style.left=l0+dx+'px';e.style.bottom=b0-dy+'px';e.style.opacity=inside(v.clientX,v.clientY)&&Math.abs(v.clientX-x0)<stage.clientWidth*.36?1:.45;
  },(v,cancel)=>{
   e.classList.remove('drag');e.style.opacity='';
   if(!on){if(!cancel)say(def(p.k).n+' '+fmt(def(p.k).p));return}
-  if(!cancel&&(!inside(v.clientX,v.clientY)||Math.abs(v.clientX-x0)>=stage.clientWidth*.36))return drop(p.id);layout();
+  if(!cancel&&(!inside(v.clientX,v.clientY)||Math.abs(v.clientX-x0)>=stage.clientWidth*.36))return drop(p.id);layout();if(S.m==='B')say('هذا مكانها الصح');
  });
 });
 
 /* start */
 $('sub').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab[S.m]=+b.dataset.i;tabs()}});
 $('tB').addEventListener('click',()=>mode('B'));$('tK').addEventListener('click',()=>mode('K'));
-$('clear').addEventListener('click',wipe);$('go').addEventListener('click',()=>finish(true));$('edit').addEventListener('click',()=>finish(false));
+$('clear').addEventListener('click',wipe);$('go').addEventListener('click',()=>{
+ // a burger with no meat is asked about once, then respected
+ if(S.m==='B'&&!of('لحم').length&&!sure){sure=true;hid.delete('meat0');hid.delete('cheese0');advise();$('go').textContent='كمّل بلا لحم';if(!calm)$('note').animate([0,-7,7,-4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:320});return}
+ finish(true)});
+$('nA').addEventListener('click',()=>act?.());$('edit').addEventListener('click',()=>finish(false));
 $('again').addEventListener('click',()=>{finish(false);wipe()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 new ResizeObserver(layout).observe(stage);
-mode(location.hash==='#bucket'?'K':'B');document.fonts?.ready.then(layout);
+S.m='K';stock();mode(location.hash==='#bucket'?'K':'B');document.fonts?.ready.then(layout);
 // full-size pictures come after the page is usable, so the first tap lands at once
 addEventListener('load',()=>setTimeout(()=>{for(const [k,t] of [...DEF.B,...DEF.K])for(const s of t.g.bun?[k+'_top',k+'_bot']:TWO.includes(k)?[k,k+'2']:[k])new Image().src=`img/${s}.webp`},300));
 }
